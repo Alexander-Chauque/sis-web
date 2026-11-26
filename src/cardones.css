@@ -2659,3 +2659,107 @@ body:has(.cuenta-pagina) .footer {
 .estacion-vacia .material-symbols-outlined { font-size: 40px; color: #22c55e; }
 .estacion-vacia strong { color: #1f2937; }
 .estacion-vacia p { margin: 0; }
+
+/* ---------- Analítica (M1) como pestaña de Reportes: gráficos PNG de pandas y matplotlib ---------- */
+.analitica-cargando,
+.analitica-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--texto-suave, #6b7280);
+  text-align: center;
+}
+
+.analitica-vacio {
+  border: 1px dashed var(--borde, #e5e7eb);
+  border-radius: 12px;
+  background-color: var(--fondo-panel, #fff);
+}
+
+.analitica-vacio .material-symbols-outlined {
+  font-size: 36px;
+  color: var(--acento, #f5a623);
+}
+
+.analitica-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.analitica-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--borde, #e5e7eb);
+  border-top: 3px solid var(--acento, #f5a623);
+  border-radius: 10px;
+  background-color: var(--fondo-panel, #fff);
+}
+
+.analitica-indicador span {
+  font-size: 12px;
+  color: var(--texto-suave, #6b7280);
+}
+
+.analitica-indicador strong {
+  font-size: 20px;
+  color: var(--texto, #1f2937);
+  font-variant-numeric: tabular-nums;
+}
+
+.analitica-grilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.analitica-grilla .tarjeta-top {
+  margin-bottom: 0;
+}
+
+.analitica-grafico img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 12px;
+  background-color: #fff;
+}
+
+.analitica-grafico .titulo-top h3 {
+  flex: 1;
+  min-width: 0;
+}
+
+.analitica-descarga {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--borde, #e5e7eb);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--acento-texto, #b45309);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.analitica-descarga:hover {
+  border-color: var(--acento, #f5a623);
+  color: var(--acento-texto, #b45309);
+}
+
+.analitica-descarga .material-symbols-outlined {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  .analitica-grilla {
+    grid-template-columns: 1fr;
+  }
+}

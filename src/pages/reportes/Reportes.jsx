@@ -10,6 +10,7 @@ import { Icono } from "../../components/Icono";
 import { Notificar } from "../../components/Mensajes";
 import { useCarga } from "../../hooks/useCarga";
 import { dinero, fecha, fechaISO, primeroDelMes } from "../../utils/formato";
+import Analitica from "./Analitica";
 import { ReporteConsolidado } from "./Consolidados";
 
 const PESTANIAS = [
@@ -19,6 +20,8 @@ const PESTANIAS = [
   { clave: "mozos", nombre: "Mozos", icono: "groups" },
   { clave: "metodos", nombre: "Pagos", icono: "payments" },
 ];
+// Parcial Nº 2, módulo M1: los gráficos de pandas y matplotlib, después de los consolidados
+const ANALITICA = { clave: "analitica", nombre: "Analítica", icono: "insights" };
 
 // Fecha del gráfico "07/11"
 const diaYMes = (texto) => {
@@ -140,6 +143,7 @@ export default function Reportes() {
   // Parcial Nº 2: los reportes consolidados son pestañas más, solo los que el perfil puede ver
   const consolidados = useCarga("/reportes/consolidados/").datos || [];
   const esConsolidado = consolidados.some((c) => c.clave === pestania);
+  const esAnalitica = pestania === ANALITICA.clave;
   const [exportando, setExportando] = useState(false);
   const [error, setError] = useState("");
   const reporte = useCarga("/reportes/", rango);
@@ -178,7 +182,7 @@ export default function Reportes() {
       <Notificar texto={error || reporte.error} onListo={() => setError("")} />
 
       <div className="tabs-reportes no-imprimir" role="tablist" aria-label="Reportes">
-        {[...PESTANIAS, ...consolidados].map((p) => (
+        {[...PESTANIAS, ...consolidados, ANALITICA].map((p) => (
           <button
             key={p.clave}
             type="button"
@@ -205,7 +209,9 @@ export default function Reportes() {
         />
       )}
 
-      {!esConsolidado && (
+      {esAnalitica && <Analitica />}
+
+      {!esConsolidado && !esAnalitica && (
         <>
           <div className="filtros-reportes no-imprimir">
             <form className="filtros-reportes-fechas" onSubmit={filtrar}>
