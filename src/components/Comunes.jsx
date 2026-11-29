@@ -6,53 +6,13 @@ import { ESTADOS_COMANDA } from "../utils/formato";
 import { Icono } from "./Icono";
 import { ubicar } from "./menu";
 
+// Encabezado de cada pantalla: flecha de volver, ícono, título, subtítulo y botones.
+// (Sin migas de pan: el menú lateral ya marca dónde está el usuario.)
 export function Encabezado({ titulo, subtitulo, icono, children, volver }) {
-  const { pathname } = useLocation();
-  const { grupo, opcion } = ubicar(pathname);
-  const esListado = opcion && pathname === opcion.a;
+  // Sin ícono propio, toma el de la opción del menú en la que está
+  const { grupo, opcion } = ubicar(useLocation().pathname);
   return (
     <>
-      <nav className="breadcrumb no-imprimir" aria-label="Ubicación">
-        <Link to="/" className="breadcrumb-item">
-          <Icono nombre="home" /> Inicio
-        </Link>
-        {opcion && (
-          <>
-            {grupo.inicio && (
-              <>
-                <Icono nombre="chevron_right" className="breadcrumb-separator" />
-                <Link to={grupo.inicio} className="breadcrumb-item">
-                  {grupo.titulo}
-                </Link>
-              </>
-            )}
-            <Icono nombre="chevron_right" className="breadcrumb-separator" />
-            {esListado ? (
-              <span className="breadcrumb-item active" aria-current="page">
-                {opcion.texto}
-              </span>
-            ) : (
-              <>
-                <Link to={opcion.a} className="breadcrumb-item">
-                  {opcion.texto}
-                </Link>
-                <Icono nombre="chevron_right" className="breadcrumb-separator" />
-                <span className="breadcrumb-item active" aria-current="page">
-                  {titulo}
-                </span>
-              </>
-            )}
-          </>
-        )}
-        {!opcion && pathname !== "/" && (
-          <>
-            <Icono nombre="chevron_right" className="breadcrumb-separator" />
-            <span className="breadcrumb-item active" aria-current="page">
-              {pathname === grupo.inicio ? grupo.titulo : titulo}
-            </span>
-          </>
-        )}
-      </nav>
       <div className="page-header">
         <div className="page-header-info">
           {volver && (
