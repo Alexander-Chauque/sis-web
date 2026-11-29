@@ -1,7 +1,8 @@
 // Reportes consolidados (Parcial Nº 2, módulo M2): cada uno cruza datos de dos o más procesos.
 // Se muestran como pestañas de "Reportes y Estadísticas", igual que en Django (reportes/consolidado.html).
 // Los datos y el PDF los arma Django (reportes/consolidados.py).
-import { useState } from "react";
+import Chart from "chart.js/auto";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Cargando } from "../../components/Cargando";
 import { Icono } from "../../components/Icono";
@@ -23,6 +24,112 @@ async function errorDeDescarga(error) {
     }
   }
   return mensajeDeError(error);
+}
+
+// "$ -1.234,50" -> -1234.5 (los montos llegan con el formato argentino que arma Django)
+const aNumero = (texto) => {
+  const limpio = String(texto ?? "").replace(/[^\d,-]/g, "").replace(",", ".");
+  const n = Number(limpio);
+  return Number.isFinite(n) && limpio !== "" && limpio !== "-" ? n : null;
+};
+
+const MAXIMO_BARRAS = 10;
+const VERDE = "rgba(16, 185, 129, 0.85)";
+const ROJO = "rgba(239, 68, 68, 0.85)";
+const NARANJA = "rgba(245, 166, 35, 0.85)";
+
+// Qué columna se grafica en cada consolidado y cómo
+const GRAFICOS = {
+  rentabilidad: {
+    columna: "Margen",
+    titulo: "Ganancia por plato (los que más dejan)",
+    vacio: "No hay platos vendidos en el período.",
+    color: (v) => (v < 0 ? ROJO : VERDE),
+    ordenar: (a, b) => b.valor - a.valor,
+  },
+  cajas: {
+    columna: "Diferencia",
+    titulo: "Diferencia de cada caja al contar (verde sobró, rojo faltó)",
+    vacio: "Ninguna caja del período tiene el efectivo contado.",
+    color: (v) => (v < 0 ? ROJO : VERDE),
+    etiqueta: (fila) => `Caja ${fila[0]}`,
+  },
+  personal: {
+    columna: "Facturado",
+    titulo: "Facturado por empleado",
+    vacio: "Ningún empleado facturó en el período.",
+    color: () => NARANJA,
+    ordenar: (a, b) => b.valor - a.valor,
+    sinCeros: true,
+  },
+};
+
+const pesosEje = (v) => `$${Number(v).toLocaleString("es-AR", { maximumFractionDigits: 0 })}`;
+
+// Barras horizontales arriba de la tabla, con todas las filas del reporte (no solo la página)
+function GraficoConsolidado({ clave, reporte }) {
+  const config = GRAFICOS[clave];
+  const lienzo = useRef(null);
+  const datos = useMemo(() => {
+    if (!config) return [];
+    const indice = reporte.columnas.findIndex((c) => c.nombre === config.columna);
+    if (indice < 0) return [];
+    let puntos = reporte.filas
+      .map((fila) => ({ etiqueta: config.etiqueta ? config.etiqueta(fila) : fila[0], valor: aNumero(fila[indice]) }))
+      .filter((p) => p.valor !== null && (!config.sinCeros || p.valor !== 0));
+    if (config.ordenar) puntos = [...puntos].sort(config.ordenar);
+    return puntos.slice(0, MAXIMO_BARRAS);
+  }, [config, reporte]);
+
+  useEffect(() => {
+    if (!lienzo.current || !datos.length) return undefined;
+    const oscuro = document.documentElement.getAttribute("data-tema") === "oscuro";
+    Chart.defaults.color = oscuro ? "#D4D4D4" : "#4A5568";
+    Chart.defaults.borderColor = oscuro ? "#404040" : "#E5E7EB";
+    const grafico = new Chart(lienzo.current, {
+      type: "bar",
+      data: {
+        labels: datos.map((d) => d.etiqueta),
+        datasets: [
+          {
+            data: datos.map((d) => d.valor),
+            backgroundColor: datos.map((d) => config.color(d.valor)),
+            borderRadius: 6,
+            barPercentage: 0.7,
+          },
+        ],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (c) => ` ${pesosEje(c.parsed.x)}` } },
+        },
+        scales: { x: { ticks: { callback: pesosEje } }, y: { ticks: { autoSkip: false } } },
+      },
+    });
+    return () => grafico.destroy();
+  }, [datos, config]);
+
+  if (!config) return null;
+  return (
+    <section className="tarjeta-top grafico-consolidado">
+      <div className="titulo-top">
+        <Icono nombre="bar_chart" className="icono-naranja" />
+        <h3>{config.titulo}</h3>
+      </div>
+      {datos.length ? (
+        <div className="cuerpo-grafico" style={{ height: Math.max(180, datos.length * 34 + 50) }}>
+          <canvas ref={lienzo} role="img" aria-label={config.titulo} />
+        </div>
+      ) : (
+        <p className="sin-datos">{config.vacio}</p>
+      )}
+    </section>
+  );
 }
 
 // rango: { fecha_desde, fecha_hasta } compartido con las demás pestañas de Reportes
@@ -119,8 +226,10 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
       {!r ? (
         reporte.cargando && <Cargando />
       ) : (
-        // Mismo panel y tarjeta que las demás pestañas de Reportes (Top 5, Mozos...)
+        // Mismo panel y tarjeta que las demás pestañas de Reportes (Top 5, Categorías...)
         <div className="area-reporte">
+        {/* El gráfico resume la tabla de abajo */}
+        <GraficoConsolidado key={`${clave}|${JSON.stringify(aplicados)}`} clave={clave} reporte={r} />
         <section className={`tarjeta-top ${reporte.cargando ? "opacity-50" : ""}`}>
           <div className="titulo-top">
             <Icono nombre={icono} className="icono-naranja" />
