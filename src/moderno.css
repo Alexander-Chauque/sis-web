@@ -338,3 +338,44 @@ body :is(
 body :is(.inicio-acceso.principal, .btn-nota-producto.con-nota, .nota-rapida.activa) .material-symbols-outlined {
   color: #fff;
 }
+
+/* ---------- Menos espacio arriba: el título arranca cerca de la barra superior ---------- */
+body .contenedor-pagina > :is(.contenedor-listado, .contenedor-comanda, .contenedor-reportes) {
+  padding-top: 0;
+}
+
+/* ---------- Barra de filtros: se aplican solos, buscador ancho y "Limpiar filtros" como enlace ---------- */
+body .listado-layout--barra .filtro-buscar {
+  flex: 1 1 320px;
+  max-width: none;
+}
+
+body .btn-limpiar-filtros {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: var(--acento-texto);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+body .btn-limpiar-filtros:hover {
+  color: var(--acento-hover);
+  text-decoration: underline;
+}
+
+body .btn-limpiar-filtros .material-symbols-outlined {
+  font-size: 18px;
+}
+
+@media (max-width: 768px) {
+  body .btn-limpiar-filtros {
+    margin-left: 0;
+  }
+}

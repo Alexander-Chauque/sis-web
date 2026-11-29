@@ -17,16 +17,61 @@ export function ListadoLayout({ filtros, children }) {
   );
 }
 
-// Formulario de filtros en una barra arriba de la tabla: se aplican con el botón (o Enter).
+// Espera antes de buscar mientras se escribe, para no pedir una vez por letra
+const ESPERA_BUSCAR = 400;
+
+// ¿Hay algún filtro puesto? Texto en el buscador o un desplegable con elegidos (su contador)
+function hayFiltrosEn(form) {
+  if (!form) return false;
+  const conTexto = [...form.querySelectorAll('input[type="search"], input[type="text"]')].some((i) => i.value.trim());
+  const conElegidos = !!form.querySelector(".filtro-desplegable-contador");
+  const conSelect = [...form.querySelectorAll("select")].some((s) => s.value !== "");
+  return conTexto || conElegidos || conSelect;
+}
+
+// Barra de filtros arriba de la tabla. Se aplican solos: el buscador al dejar de escribir
+// y los desplegables al elegir. "Limpiar filtros" aparece solo si hay alguno puesto.
 // En celular la barra se pliega detrás del título "Filtros".
 export function PanelFiltros({ onAplicar, onLimpiar, children }) {
   const [abierto, setAbierto] = useState(false);
+  const [hayFiltros, setHayFiltros] = useState(false);
+  const form = useRef(null);
+  const espera = useRef(null);
+  // Siempre la última versión de onAplicar (la que ve los filtros recién elegidos)
+  const aplicar = useRef(onAplicar);
+  useEffect(() => {
+    aplicar.current = onAplicar;
+  });
+  useEffect(() => () => clearTimeout(espera.current), []);
+  // Revisa si queda algún filtro puesto (al abrir la pantalla y después de cada cambio)
+  const revisar = () => setHayFiltros(hayFiltrosEn(form.current));
+  useEffect(() => {
+    const inicio = setTimeout(revisar, 0);
+    return () => clearTimeout(inicio);
+  }, []);
+
+  const programar = (evento) => {
+    clearTimeout(espera.current);
+    const escribiendo = ["search", "text"].includes(evento.target?.type);
+    // Se espera al render nuevo, así onAplicar ya tiene los valores elegidos
+    espera.current = setTimeout(
+      () => {
+        aplicar.current();
+        revisar();
+      },
+      escribiendo ? ESPERA_BUSCAR : 0,
+    );
+  };
+
   return (
     <form
+      ref={form}
       className={abierto ? "filtros-abiertos" : ""}
+      onChange={programar}
       onSubmit={(e) => {
         e.preventDefault();
-        onAplicar();
+        clearTimeout(espera.current);
+        aplicar.current();
       }}
     >
       <button type="button" className="filtros-header" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
@@ -35,12 +80,20 @@ export function PanelFiltros({ onAplicar, onLimpiar, children }) {
         <Icono nombre={abierto ? "expand_less" : "expand_more"} className="filtros-header-flecha" />
       </button>
       {children}
-      <button type="submit" className="btn-aplicar">
-        <Icono nombre="filter_alt" /> Aplicar
-      </button>
-      <button type="button" className="btn-limpiar" onClick={onLimpiar}>
-        <Icono nombre="refresh" /> Limpiar
-      </button>
+      {hayFiltros && (
+        <button
+          type="button"
+          className="btn-limpiar-filtros"
+          onClick={() => {
+            clearTimeout(espera.current);
+            onLimpiar();
+            // Después de vaciar los campos, el enlace se oculta
+            espera.current = setTimeout(revisar, 0);
+          }}
+        >
+          <Icono nombre="close" /> Limpiar filtros
+        </button>
+      )}
     </form>
   );
 }
