@@ -191,7 +191,7 @@ export default function DetalleCaja() {
             </span>
             <div>
               <strong>1. Abrir la caja</strong>
-              <span>Con {pesos(caja.saldo_inicial)} en el cajón.</span>
+              <span>Con {pesos(caja.saldo_inicial)}</span>
             </div>
           </li>
           <li className="actual" aria-current="step">
@@ -200,7 +200,7 @@ export default function DetalleCaja() {
             </span>
             <div>
               <strong>2. Durante el turno</strong>
-              <span>Los cobros y los gastos se suman solos a esta caja.</span>
+              <span>Cobros y gastos se suman solos</span>
             </div>
           </li>
           <li>
@@ -209,7 +209,7 @@ export default function DetalleCaja() {
             </span>
             <div>
               <strong>3. Cerrar la caja</strong>
-              <span>Al terminar, contás el efectivo y se compara con lo que debería haber.</span>
+              <span>Se cuenta el efectivo</span>
             </div>
           </li>
         </ol>
@@ -224,7 +224,7 @@ export default function DetalleCaja() {
                 <strong>
                   {n + 1}. {paso}
                 </strong>
-                <span>{n === 2 ? `Cerrada el ${fechaHora(caja.fecha_cierre)}.` : "Hecho."}</span>
+                <span>{n === 2 ? `El ${fechaHora(caja.fecha_cierre)}` : "Hecho"}</span>
               </div>
             </li>
           ))}

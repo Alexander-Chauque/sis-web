@@ -683,3 +683,49 @@
   .vista-caja .caja-pasos { grid-template-columns: 1fr; }
   .vista-caja .cuenta-cajon-signo { display: none; }
 }
+
+/* Pasos de la caja compactos: una fila baja, texto corto y el número en blanco */
+.vista-caja .caja-pasos {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.vista-caja .caja-pasos li {
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.vista-caja .caja-pasos li div {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.vista-caja .caja-pasos li strong {
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.vista-caja .caja-pasos li div span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vista-caja .caja-paso-marca {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+
+.vista-caja .caja-paso-marca .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.vista-caja .caja-pasos li.actual .caja-paso-marca {
+  color: #fff;
+}
