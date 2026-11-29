@@ -17,9 +17,9 @@ const PESTANIAS = [
   { clave: "ventas", nombre: "Ventas", icono: "trending_up" },
   { clave: "top", nombre: "Top 5", icono: "star" },
   { clave: "categorias", nombre: "Categorías", icono: "category" },
-  { clave: "mozos", nombre: "Mozos", icono: "groups" },
   { clave: "metodos", nombre: "Pagos", icono: "payments" },
 ];
+// "Mozos" ya no va: lo cubre el consolidado "Personal", que muestra eso y más
 // Parcial Nº 2, módulo M1: los gráficos de pandas y matplotlib, después de los consolidados
 const ANALITICA = { clave: "analitica", nombre: "Analítica", icono: "insights" };
 
@@ -120,12 +120,6 @@ function TablaTop({ icono, titulo, columnas, filas, vacio = "Sin ventas", classN
     </section>
   );
 }
-
-// Formato de los ejes y del globo del gráfico de mozos: "$350.000"
-const OPCIONES_PESOS = {
-  scales: { y: { beginAtZero: true, ticks: { callback: (v) => `$${Number(v).toLocaleString("es-AR")}` } } },
-  plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` $${c.parsed.y.toLocaleString("es-AR")}` } } },
-};
 
 // Barras horizontales para el Top 5: el nombre del producto se lee mejor a la izquierda
 const OPCIONES_TOP = {
@@ -331,30 +325,6 @@ export default function Reportes() {
                     filas={r.categorias.map((c) => [c.nombre, pesos(c.ingresos)])}
                     vacio="Sin datos"
                   />
-                )}
-
-                {pestania === "mozos" && (
-                  <>
-                    <TarjetaGrafico icono="bar_chart" titulo="Ventas Totales por Mozo ($)">
-                      {r.mozos.length ? (
-                        <Grafico tipo="bar" etiquetas={r.mozos.map((m) => m.nombre)} valores={r.mozos.map((m) => Number(m.total))} opciones={OPCIONES_PESOS} />
-                      ) : (
-                        <p className="sin-datos">No hay ventas registradas en este período.</p>
-                      )}
-                    </TarjetaGrafico>
-                    <TablaTop
-                      icono="groups"
-                      titulo="Detalle de Rendimiento"
-                      columnas={[
-                        { texto: "#", numero: true },
-                        { texto: "Empleado" },
-                        { texto: "Comandas atendidas", derecha: true },
-                        { texto: "Total vendido", derecha: true, fuerte: true },
-                      ]}
-                      filas={r.mozos.map((m, n) => [n + 1, m.nombre, m.cantidad, pesos(m.total)])}
-                      vacio="No hay ventas registradas en este período."
-                    />
-                  </>
                 )}
 
                 {pestania === "metodos" && (
