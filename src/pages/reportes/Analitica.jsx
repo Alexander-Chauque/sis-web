@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Icono } from "../../components/Icono";
 import { Notificar } from "../../components/Mensajes";
 import { api, mensajeDeError } from "../../services/api";
-import { dinero, fechaISO } from "../../utils/formato";
+import { fechaISO } from "../../utils/formato";
 
 // Armar los gráficos tarda unos segundos: más tiempo que el resto de los pedidos
 const ESPERA = 60000;
@@ -18,6 +18,8 @@ const haceUnAnio = () => {
 };
 
 const entero = (n) => Number(n || 0).toLocaleString("es-AR");
+// Montos redondeados ("$ 13.841.900"): con centavos no entran en la tarjeta
+const pesos = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString("es-AR")}`;
 
 export default function Analitica() {
   const [borrador, setBorrador] = useState({ fecha_desde: haceUnAnio(), fecha_hasta: fechaISO(), mozo: "", objetivo: "" });
@@ -120,9 +122,9 @@ export default function Analitica() {
         <div className="area-reporte analitica">
           <div className="analitica-indicadores">
             <Indicador nombre="Comandas pagadas" valor={entero(resumen.comandas)} />
-            <Indicador nombre="Facturación" valor={dinero(resumen.total)} />
-            <Indicador nombre="Ticket promedio" valor={dinero(resumen.media)} />
-            <Indicador nombre="Ticket mediano" valor={dinero(resumen.mediana)} />
+            <Indicador nombre="Facturación" valor={pesos(resumen.total)} />
+            <Indicador nombre="Ticket promedio" valor={pesos(resumen.media)} />
+            <Indicador nombre="Ticket mediano" valor={pesos(resumen.mediana)} />
             <Indicador nombre="Unidades vendidas" valor={entero(resumen.unidades)} />
             <Indicador nombre="Productos distintos" valor={entero(resumen.productos)} />
           </div>
