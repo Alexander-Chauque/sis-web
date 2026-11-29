@@ -320,3 +320,21 @@ body :is(a, button, input, select, textarea, [tabindex]):focus-visible {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Botones naranjas: siempre con letra e ícono blancos (como .btn-marca) ---------- */
+body :is(
+  .inicio-acceso.principal,
+  .inicio-acceso.principal:hover,
+  .nota-rapida.activa,
+  .btn-nota-producto.con-nota,
+  .estacion-pestana.activa,
+  a.plano-mesa:hover,
+  .mozo-opcion:has(input:checked) .mozo-iniciales,
+  .filtro-desplegable-contador
+) {
+  color: #fff;
+}
+
+body :is(.inicio-acceso.principal, .btn-nota-producto.con-nota, .nota-rapida.activa) .material-symbols-outlined {
+  color: #fff;
+}
