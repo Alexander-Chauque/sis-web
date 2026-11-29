@@ -10,6 +10,8 @@ import { AuthProvider } from "./context/AuthContext";
 import "./index.css";
 import "./cardones.css";
 import "./inicio.css";
+// Acabado moderno de toda la web (va al final para pisar lo anterior)
+import "./moderno.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

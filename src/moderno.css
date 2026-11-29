@@ -1,0 +1,322 @@
+/*
+ * ESTILO MODERNO (solo la web en React; se carga al final)
+ *
+ * Misma identidad de Los Cardones (naranja, menú oscuro, Oswald en títulos) con un
+ * acabado más actual y parejo en todas las pantallas: superficies con más aire,
+ * sombras suaves, tablas más limpias, estados en píldora, campos de 42px con anillo
+ * de foco naranja, botones que reaccionan al tocarlos y ventanas más redondeadas.
+ * No toca los tickets, el comprobante ni los PDF.
+ */
+
+:root {
+  --radio-moderno: 14px;
+  --radio-control-moderno: 10px;
+  --sombra-moderna: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px rgba(16, 24, 40, 0.04);
+  --sombra-moderna-alta: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --transicion: 0.16s ease;
+}
+
+/* ---------- Página ---------- */
+body .contenido {
+  background-color: var(--fondo-pagina);
+}
+
+body .contenedor-pagina {
+  max-width: 1360px;
+  margin-inline: auto;
+}
+
+::selection {
+  background-color: rgba(245, 166, 35, 0.28);
+}
+
+/* Barras de desplazamiento finas */
+body * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(107, 114, 128, 0.35) transparent;
+}
+
+/* ---------- Migas de pan ---------- */
+body .breadcrumb {
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+body .breadcrumb .breadcrumb-item.active {
+  font-weight: 600;
+}
+
+/* ---------- Encabezado de cada pantalla ---------- */
+body .page-header {
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+body .page-header-icono {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff4de 0%, #ffe2ae 100%);
+  box-shadow: inset 0 0 0 1px rgba(245, 166, 35, 0.25);
+}
+
+[data-tema="oscuro"] body .page-header-icono {
+  background: linear-gradient(135deg, rgba(245, 166, 35, 0.22), rgba(245, 166, 35, 0.1));
+}
+
+body .page-header-texto h1 {
+  font-size: 30px;
+  letter-spacing: 0.2px;
+}
+
+body .page-header-texto p {
+  color: var(--texto-suave);
+}
+
+/* ---------- Superficies: paneles y tarjetas ---------- */
+body :is(.tabla-panel, .filtros-panel, .tarjeta-seccion, .tarjeta-comanda, .tarjeta-detalle, .tarjeta-top, .tarjeta-grafico, .inicio-panel) {
+  border-color: var(--borde-suave);
+  border-radius: var(--radio-moderno);
+  box-shadow: var(--sombra-moderna);
+}
+
+body .tabla-panel {
+  overflow: hidden;
+}
+
+/* ---------- Tablas ---------- */
+body .contenido:not(:has(.tabs-reportes)) .table > thead > tr > th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background-color: var(--tabla-cabecera-fondo, #f8f9fb) !important;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body .contenido:not(:has(.tabs-reportes)) .table > thead > tr > th:first-child {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+body .contenido:not(:has(.tabs-reportes)) .table > thead > tr > th:last-child {
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+body .contenido:not(:has(.tabs-reportes)) .table > thead > tr > th {
+  border-bottom: none;
+}
+
+body .table > tbody > tr > td {
+  transition: background-color var(--transicion);
+}
+
+body .table > tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+/* Montos y números alineados */
+body .table td {
+  font-variant-numeric: tabular-nums;
+}
+
+body .tabla-header {
+  padding-bottom: 6px;
+}
+
+/* ---------- Estados en píldora suave (Pendiente, Pagado...) ---------- */
+body .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+body .badge.text-bg-success { background-color: #dcfce7 !important; color: #166534 !important; }
+body .badge.text-bg-warning { background-color: #fef3c7 !important; color: #92400e !important; }
+body .badge.text-bg-info { background-color: #e0f2fe !important; color: #075985 !important; }
+body .badge.text-bg-primary { background-color: #dbeafe !important; color: #1e40af !important; }
+body .badge.text-bg-danger { background-color: #fee2e2 !important; color: #991b1b !important; }
+body .badge.text-bg-secondary { background-color: #f3f4f6 !important; color: #4b5563 !important; }
+
+/* Un puntito del color del estado antes del texto */
+body .badge:is(.text-bg-success, .text-bg-warning, .text-bg-info, .text-bg-primary, .text-bg-danger, .text-bg-secondary)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.8;
+}
+
+[data-tema="oscuro"] body .badge.text-bg-success { background-color: rgba(34, 197, 94, 0.16) !important; color: #86efac !important; }
+[data-tema="oscuro"] body .badge.text-bg-warning { background-color: rgba(245, 158, 11, 0.16) !important; color: #fcd34d !important; }
+[data-tema="oscuro"] body .badge.text-bg-info { background-color: rgba(14, 165, 233, 0.16) !important; color: #7dd3fc !important; }
+[data-tema="oscuro"] body .badge.text-bg-primary { background-color: rgba(59, 130, 246, 0.16) !important; color: #93c5fd !important; }
+[data-tema="oscuro"] body .badge.text-bg-danger { background-color: rgba(239, 68, 68, 0.16) !important; color: #fca5a5 !important; }
+[data-tema="oscuro"] body .badge.text-bg-secondary { background-color: #333 !important; color: #d1d5db !important; }
+
+/* ---------- Botones ---------- */
+body .btn {
+  min-height: 42px;
+  border-radius: var(--radio-control-moderno);
+  transition: background-color var(--transicion), border-color var(--transicion), color var(--transicion),
+    box-shadow var(--transicion), transform var(--transicion);
+}
+
+body .btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+body .btn-marca {
+  box-shadow: 0 1px 2px rgba(180, 83, 9, 0.18), 0 4px 12px rgba(245, 166, 35, 0.22);
+}
+
+body .btn-marca:not(:disabled):hover {
+  box-shadow: 0 2px 4px rgba(180, 83, 9, 0.2), 0 8px 18px rgba(245, 166, 35, 0.3);
+}
+
+body .btn-outline-secondary {
+  border-color: var(--borde);
+  background-color: var(--fondo-panel);
+  color: var(--texto);
+}
+
+body .btn-outline-secondary:not(:disabled):hover {
+  border-color: #d1d5db;
+  background-color: var(--tabla-fila-hover, #fafafa);
+  color: var(--texto);
+}
+
+/* Acciones de tabla: un poco más grandes y redondeadas, con un leve salto al pasar */
+body .btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  transition: background-color var(--transicion), color var(--transicion), transform var(--transicion);
+}
+
+body .btn-icon:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+/* ---------- Campos de formulario ---------- */
+body .contenido :is(.form-control, .form-select, .filtros-panel input, .filtros-panel select) {
+  min-height: 42px;
+  border-radius: var(--radio-control-moderno);
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+body .contenido textarea.form-control {
+  min-height: 90px;
+}
+
+body .contenido :is(.form-control, .form-select):focus {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 4px rgba(245, 166, 35, 0.18);
+}
+
+body .contenido .form-label,
+body .contenido label.form-label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+body .contenido .form-text {
+  font-size: 12.5px;
+}
+
+body .contenido .input-group-text {
+  border-radius: var(--radio-control-moderno);
+  background-color: var(--tabla-cabecera-fondo, #f8f9fb);
+}
+
+/* ---------- Ventanas (modales) ---------- */
+body .modal-content {
+  border: none;
+  border-radius: 18px;
+  box-shadow: var(--sombra-moderna-alta);
+  overflow: hidden;
+}
+
+body .modal-header {
+  padding: 20px 24px 12px;
+  border-bottom: none;
+}
+
+body .modal-body {
+  padding: 8px 24px 16px;
+}
+
+body .modal-footer {
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--borde-suave);
+  background-color: var(--tabla-cabecera-fondo, #f8f9fb);
+}
+
+body .modal-backdrop.show {
+  opacity: 0.55;
+  backdrop-filter: blur(2px);
+}
+
+/* ---------- Paginación ---------- */
+body .paginacion-btn {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+body .paginacion-btn.pagina-activa {
+  box-shadow: 0 4px 10px rgba(245, 166, 35, 0.3);
+}
+
+/* ---------- Menú lateral ---------- */
+body .sidebar-item {
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+body .sidebar-item.activo {
+  background: linear-gradient(90deg, rgba(245, 166, 35, 0.22), rgba(245, 166, 35, 0.08));
+}
+
+body .sidebar-etiqueta {
+  margin-top: 16px;
+  opacity: 0.85;
+}
+
+/* ---------- Avisos flotantes y menú de usuario ---------- */
+body .panel-usuario {
+  border-radius: 14px;
+  box-shadow: var(--sombra-moderna-alta);
+}
+
+/* ---------- Pie ---------- */
+body .footer {
+  font-size: 12.5px;
+}
+
+/* ---------- Foco visible y accesible en todo ---------- */
+body :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
