@@ -729,6 +729,8 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                   >
                     {cantidad > 0 && <span className="prod-en-pedido">{cantidad} en el pedido</span>}
                     <div className="tarjeta-producto-info">
+                      {/* Los productos vienen de lo más pedido a lo menos; los primeros, marcados */}
+                      {p.destacado && <span className="prod-destacado">Más pedido</span>}
                       <strong>{p.nombre}</strong>
                       <small>
                         {p.tipo === "plato" ? "Platos" : "Bebidas"} | {p.categoria}
