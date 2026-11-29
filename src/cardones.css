@@ -43,10 +43,11 @@
   --menu-activo-fondo: rgba(245, 166, 35, 0.16);
   --menu-activo-texto: #ffc861;
   --menu-etiqueta: #8b929c;
-  --topbar-fondo: #ffffff;
-  --topbar-texto: #1f2937;
-  --topbar-boton: #f3f4f6;
-  --topbar-boton-hover: #e5e7eb;
+  /* Barra superior oscura, del mismo color que el menú lateral */
+  --topbar-fondo: #1e2227;
+  --topbar-texto: #f3f4f6;
+  --topbar-boton: rgba(255, 255, 255, 0.08);
+  --topbar-boton-hover: rgba(255, 255, 255, 0.16);
 
   --radio-control: 8px;
   --alto-control: 40px;
@@ -126,13 +127,13 @@ body :is(a, button, summary, [role="button"], [role="switch"], [tabindex]):focus
   outline-offset: 2px;
 }
 
-/* ---------- Barra superior blanca ---------- */
+/* ---------- Barra superior oscura (como el menú lateral) ---------- */
 .topbar {
   min-height: 64px;
   padding: 10px 28px;
   background-color: var(--topbar-fondo);
   color: var(--topbar-texto);
-  border-bottom: 1px solid var(--borde-suave);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 1px 0 rgba(16, 24, 40, 0.02);
 }
 
