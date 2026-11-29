@@ -109,11 +109,6 @@ export default function Ingredientes() {
   return (
     <div className="contenedor-listado">
       <Encabezado titulo="Ingredientes" subtitulo="Administra los ingredientes e insumos de cocina." icono="eco">
-        {puede("platos:leer") && (
-          <Link className="btn btn-outline-secondary" to="/platos">
-            <Icono nombre="arrow_back" /> Volver a platos
-          </Link>
-        )}
         {puede("ingredientes:escribir") && (
           <Link className="btn btn-marca" to="/ingredientes/nuevo">
             <Icono nombre="add" /> Nuevo ingrediente

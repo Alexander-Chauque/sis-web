@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 
 import { Cargando } from "../../components/Cargando";
 import { Alerta, Campo, Encabezado, Insignia, Modal, Vacio } from "../../components/Comunes";
@@ -215,16 +214,6 @@ export default function Platos() {
   return (
     <div className="contenedor-listado">
       <Encabezado titulo="Platos" subtitulo="Administra los platos del menú del restaurante." icono="restaurant">
-        {puede("categorias:leer") && (
-          <Link className="btn btn-outline-secondary" to="/categorias">
-            <Icono nombre="category" /> Categorías
-          </Link>
-        )}
-        {puede("ingredientes:leer") && (
-          <Link className="btn btn-outline-secondary" to="/ingredientes">
-            <Icono nombre="eco" /> Ingredientes
-          </Link>
-        )}
         {puedeEscribir && (
           <button type="button" className="btn btn-marca" onClick={() => setFormulario({ nuevo: true })}>
             <Icono nombre="add" /> Nuevo plato

@@ -1,6 +1,5 @@
 // Listado de empleados
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 
 import { Cargando } from "../../components/Cargando";
 import { Alerta, Campo, Encabezado, Modal, Vacio } from "../../components/Comunes";
@@ -221,16 +220,6 @@ export default function Empleados() {
   return (
     <div className="contenedor-listado">
       <Encabezado titulo="Empleados" subtitulo="Administra las cuentas y el acceso del personal." icono="groups">
-        {puede("cargos:leer") && (
-          <>
-            <Link className="btn btn-outline-secondary" to="/cargos">
-              <Icono nombre="work" /> Cargos
-            </Link>
-            <Link className="btn btn-outline-secondary" to="/permisos">
-              <Icono nombre="shield_person" /> Permisos
-            </Link>
-          </>
-        )}
         {puede("empleados:escribir") && (
           <button type="button" className="btn btn-marca" disabled={!cargos.datos} onClick={() => setFormulario({ nuevo: true })}>
             <Icono nombre="add" /> Nuevo empleado

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 
 import { Cargando } from "../../components/Cargando";
 import { Alerta, Campo, Encabezado, Insignia, Modal, Vacio } from "../../components/Comunes";
@@ -165,9 +164,6 @@ export default function Bebidas() {
   return (
     <div className="contenedor-listado">
       <Encabezado titulo="Bebidas" subtitulo="Administra las bebidas del menú del restaurante." icono="local_bar">
-        <Link className="btn btn-outline-secondary" to="/tipos-bebida">
-          <Icono nombre="category" /> Tipos de bebidas
-        </Link>
         {puede("bebidas:escribir") && (
           <button type="button" className="btn btn-marca" onClick={() => setFormulario({ nuevo: true })}>
             <Icono nombre="add" /> Nueva bebida

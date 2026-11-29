@@ -84,9 +84,6 @@ export default function Asistencias() {
   return (
     <div className="contenedor-listado">
       <Encabezado titulo="Asistencias" subtitulo="Registro de presentismo y turnos del personal." icono="calendar_month">
-        <Link className="btn btn-outline-secondary" to="/turnos">
-          <Icono nombre="schedule" /> Tipos de turno
-        </Link>
         {puede("empleados:escribir") && datos && (
           <button type="button" className="btn btn-marca" disabled={!datos.tipos.length} onClick={() => abrir(null)}>
             <Icono nombre="add" /> Registrar asistencia
@@ -95,7 +92,7 @@ export default function Asistencias() {
       </Encabezado>
       <Notificar tipo="success" texto={aviso} onListo={() => setAviso("")} />
       <Notificar texto={!ventana && (error || asistencias.error)} onListo={() => setError("")} />
-      {datos && !datos.tipos.length && <Alerta tipo="warning">Primero creá los turnos en “Tipos de turno”.</Alerta>}
+      {datos && !datos.tipos.length && <Alerta tipo="warning">Primero creá los turnos en “Turnos”, en el menú de Personal.</Alerta>}
 
       <ListadoLayout
         filtros={

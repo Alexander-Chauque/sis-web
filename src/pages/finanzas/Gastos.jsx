@@ -106,11 +106,6 @@ export default function Gastos() {
   return (
     <div className="contenedor-listado">
       <Encabezado titulo="Gastos" subtitulo="Administra los gastos registrados." icono="attach_money">
-        {puede("caja:leer") && (
-          <Link className="btn btn-outline-secondary" to="/finanzas/categorias-gasto">
-            <Icono nombre="category" /> Categorías de gastos
-          </Link>
-        )}
         {puede("caja:escribir") && datos?.caja_abierta && (
           <button type="button" className="btn btn-marca" disabled={!categorias.datos} onClick={() => setFormulario({ nuevo: true })}>
             <Icono nombre="add" /> Nuevo gasto
