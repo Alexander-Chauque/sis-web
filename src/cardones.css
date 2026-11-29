@@ -2310,14 +2310,14 @@ a {
   text-decoration: none;
 }
 
-.contenido a:not(.btn, .btn-icon, .breadcrumb-item, .sidebar-item, .inicio-indicador, .modulo-card, .stat-card, .plano-mesa) {
+.contenido a:not(.btn, .btn-icon, .breadcrumb-item, .sidebar-item, .inicio-indicador, .inicio-acceso, .modulo-card, .stat-card, .plano-mesa) {
   color: var(--acento-texto);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.contenido a:not(.btn, .btn-icon, .breadcrumb-item, .sidebar-item, .inicio-indicador, .modulo-card, .stat-card, .plano-mesa):hover {
+.contenido a:not(.btn, .btn-icon, .breadcrumb-item, .sidebar-item, .inicio-indicador, .inicio-acceso, .modulo-card, .stat-card, .plano-mesa):hover {
   color: var(--acento-hover);
   text-decoration: none;
 }

@@ -585,3 +585,374 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   INICIO RENOVADO (solo la web en React)
+   Foto más baja con accesos rápidos, tarjetas más limpias,
+   ventas de la semana y paneles con ícono en el título.
+   ========================================================= */
+.inicio--renovado {
+  gap: 20px;
+}
+
+/* ---------- Foto de la peña, más fina, con accesos rápidos ---------- */
+.inicio--renovado .inicio-banner {
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  min-height: 150px;
+  padding: 24px 32px;
+  border-bottom: none;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(20, 16, 12, 0.18);
+  background-image:
+    linear-gradient(100deg, rgba(20, 16, 12, 0.94) 0%, rgba(20, 16, 12, 0.78) 50%, rgba(20, 16, 12, 0.45) 100%),
+    url("/img/fondo-local.jpeg");
+}
+
+/* Franja naranja fina abajo, en vez del borde grueso */
+.inicio--renovado .inicio-banner::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--acento), rgba(245, 166, 35, 0));
+}
+
+.inicio--renovado .inicio-banner-etiqueta {
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.inicio--renovado .inicio-banner h1 {
+  font-size: 32px;
+  letter-spacing: 0.3px;
+}
+
+.inicio-banner-fecha-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #e7e2da;
+}
+
+.inicio-banner-fecha-texto span::first-letter {
+  text-transform: uppercase;
+}
+
+.inicio-banner-fecha-texto .material-symbols-outlined {
+  font-size: 18px;
+  color: #ffc861;
+}
+
+.inicio-accesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.inicio-acceso {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.inicio-acceso:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.inicio-acceso:active {
+  transform: scale(0.97);
+}
+
+.inicio-acceso .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.inicio-acceso.principal {
+  border-color: var(--acento);
+  background-color: var(--acento);
+  color: #1f1a10;
+}
+
+.inicio-acceso.principal:hover {
+  background-color: #ffb83d;
+  color: #1f1a10;
+}
+
+/* ---------- Tarjetas de indicadores ---------- */
+.inicio--renovado .inicio-indicadores {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.inicio--renovado .inicio-indicador {
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.inicio--renovado .inicio-indicador:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+}
+
+.inicio-indicador-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inicio--renovado .inicio-indicador-nombre {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.inicio--renovado .inicio-indicador-icono {
+  position: static;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.inicio-indicador-icono.tono-verde { background-color: #dcfce7; color: #15803d; }
+.inicio-indicador-icono.tono-ambar { background-color: #fef3c7; color: #b45309; }
+.inicio-indicador-icono.tono-azul { background-color: #dbeafe; color: #1d4ed8; }
+
+[data-tema="oscuro"] .inicio-indicador-icono.tono-verde { background-color: rgba(34, 197, 94, 0.16); color: #86efac; }
+[data-tema="oscuro"] .inicio-indicador-icono.tono-ambar { background-color: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+[data-tema="oscuro"] .inicio-indicador-icono.tono-azul { background-color: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+
+.inicio--renovado .inicio-indicador-valor {
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.inicio-indicador-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.inicio--renovado .inicio-indicador-detalle {
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.inicio-tendencia {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--tabla-cabecera-fondo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.inicio-tendencia .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.inicio-tendencia.sube { background-color: #dcfce7; color: #15803d; }
+.inicio-tendencia.baja { background-color: #fee2e2; color: #b91c1c; }
+[data-tema="oscuro"] .inicio-tendencia.sube { background-color: rgba(34, 197, 94, 0.16); color: #86efac; }
+[data-tema="oscuro"] .inicio-tendencia.baja { background-color: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+/* ---------- Paneles ---------- */
+.inicio-principal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+.inicio--renovado .inicio-panel {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.inicio-panel-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.inicio-panel-icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--acento-suave);
+  color: var(--acento-texto);
+  font-size: 20px;
+}
+
+/* ---------- Ventas de la semana: barras ---------- */
+.inicio-semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  height: 210px;
+  padding: 18px 20px 14px;
+}
+
+.inicio-semana-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  min-width: 0;
+}
+
+.inicio-semana-monto {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inicio-semana-columna {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  width: 100%;
+  max-width: 46px;
+  border-radius: 8px;
+  background-color: var(--tabla-cabecera-fondo);
+}
+
+.inicio-semana-barra {
+  width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(245, 166, 35, 0.55), rgba(245, 166, 35, 0.35));
+  transition: height 0.4s ease;
+}
+
+.inicio-semana-dia.hoy .inicio-semana-barra {
+  background: linear-gradient(180deg, #f5a623, #e0951a);
+}
+
+.inicio-semana-dia.hoy .inicio-semana-monto {
+  color: var(--acento-texto);
+}
+
+.inicio-semana-etiqueta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto);
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+
+.inicio-semana-etiqueta small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+/* ---------- Comandas activas: número de mesa en un cuadro ---------- */
+.inicio--renovado .inicio-mesa {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inicio-mesa-numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--acento-suave);
+  color: var(--acento-texto);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.inicio--renovado .inicio-mesa .inicio-secundario {
+  display: block;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 768px) {
+  .inicio--renovado .inicio-banner {
+    padding: 20px;
+  }
+
+  .inicio--renovado .inicio-banner h1 {
+    font-size: 26px;
+  }
+
+  .inicio-accesos {
+    width: 100%;
+  }
+
+  .inicio-acceso {
+    flex: 1 1 calc(50% - 10px);
+    justify-content: center;
+  }
+
+  .inicio-semana {
+    gap: 6px;
+    padding: 14px 12px 12px;
+  }
+
+  .inicio-semana-monto {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* En el inicio renovado el ícono va en la cabecera de la tarjeta: se deja ver */
+  .inicio--renovado .inicio-indicador-icono {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+  }
+
+  .inicio--renovado .inicio-indicador-valor {
+    font-size: 26px;
+  }
+
+  .inicio-acceso {
+    padding: 0 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
