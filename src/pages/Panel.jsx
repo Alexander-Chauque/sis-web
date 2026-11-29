@@ -76,11 +76,11 @@ function Indicador({ a, icono, tono = "naranja", nombre, valor, detalle, extra }
   );
 }
 
-function CabeceraPanel({ id, icono, titulo, texto, a, enlace }) {
+function CabeceraPanel({ id, icono, tono = "naranja", titulo, texto, a, enlace }) {
   return (
     <div className="inicio-panel-cabecera">
       <div className="inicio-panel-titulo">
-        {icono && <Icono nombre={icono} className="inicio-panel-icono" />}
+        {icono && <Icono nombre={icono} className={`inicio-panel-icono tono-${tono}`} />}
         <div>
           <h2 id={id}>{titulo}</h2>
           <p>{texto}</p>
@@ -115,6 +115,7 @@ function VentasSemana({ dias }) {
       <CabeceraPanel
         id="titulo-semana"
         icono="bar_chart"
+        tono="verde"
         titulo="Ventas de la semana"
         texto={`${pesos(total)} en los últimos 7 días${conVentas ? ` · promedio ${pesos(total / conVentas)} por día con ventas` : ""}`}
         a="/reportes"
@@ -330,6 +331,7 @@ export default function Panel() {
               <CabeceraPanel
                 id="titulo-mesas"
                 icono="table_restaurant"
+                tono="azul"
                 titulo="Estado de mesas"
                 texto={`${plural(ocupadas, "ocupada")} · ${plural(disponibles, "disponible")}`}
                 a="/mesas"
@@ -373,6 +375,7 @@ export default function Panel() {
             <CabeceraPanel
               id="titulo-avisos"
               icono="notifications"
+              tono="rojo"
               titulo="Avisos"
               texto={avisos.datos?.sin_leer ? `${avisos.datos.sin_leer} sin leer` : "Notificaciones sin leer"}
               a="/notificaciones"

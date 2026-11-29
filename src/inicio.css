@@ -956,3 +956,19 @@
     white-space: nowrap;
   }
 }
+
+/* Íconos de los paneles: un color por tema (como las tarjetas de arriba) */
+.inicio-panel-icono.tono-verde { background-color: #dcfce7; color: #15803d; }
+.inicio-panel-icono.tono-azul { background-color: #dbeafe; color: #1d4ed8; }
+.inicio-panel-icono.tono-rojo { background-color: #fee2e2; color: #b91c1c; }
+.inicio-indicador-icono.tono-rojo { background-color: #fee2e2; color: #b91c1c; }
+
+[data-tema="oscuro"] .inicio-panel-icono.tono-verde { background-color: rgba(34, 197, 94, 0.16); color: #86efac; }
+[data-tema="oscuro"] .inicio-panel-icono.tono-azul { background-color: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+[data-tema="oscuro"] .inicio-panel-icono.tono-rojo { background-color: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+/* Los avisos llevan el color de su tipo */
+.inicio--renovado .inicio-avisos li:has(.inicio-aviso-icono) .inicio-aviso-icono {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
