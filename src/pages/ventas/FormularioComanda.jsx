@@ -46,6 +46,24 @@ function alternarNota(texto, nota) {
 let siguienteLinea = 1;
 const nuevaLinea = (datos) => ({ ...datos, linea: siguienteLinea++ });
 
+// Lo que se sumó al editar, para el ticket: las cantidades nuevas de cada producto con su nota.
+// Si además se quitó o se bajó algo, devuelve [] y se imprime la comanda entera (modificada),
+// para que la cocina se entere también de lo que ya no va. Igual que en Django.
+function lineasAgregadas(antes, despues) {
+  const claveLinea = (i) => `${i.tipo}|${i.id ?? i.nombre}|${(i.observacion || "").trim()}`;
+  const sumar = (items) =>
+    items.reduce((suma, i) => {
+      suma[claveLinea(i)] = (suma[claveLinea(i)] || 0) + i.cantidad;
+      return suma;
+    }, {});
+  const previas = sumar(antes);
+  const nuevas = sumar(despues);
+  if (Object.entries(previas).some(([k, cantidad]) => (nuevas[k] || 0) < cantidad)) return [];
+  return Object.entries(nuevas)
+    .filter(([k, cantidad]) => cantidad > (previas[k] || 0))
+    .map(([k, cantidad]) => ({ ...despues.find((i) => claveLinea(i) === k), cantidad: cantidad - (previas[k] || 0) }));
+}
+
 const iniciales = (nombre = "") =>
   nombre
     .split(/\s+/)
@@ -596,7 +614,10 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
         : await api.post("/comandas/", { ...cuerpo, mesa: Number(mesa) });
       // Se va directo a imprimir el ticket; al terminar, vuelve al listado con el aviso
       const aviso = esEdicion ? `Comanda #${data.id_comanda} guardada.` : `Comanda #${data.id_comanda} registrada en la mesa ${data.mesa_numero}.`;
-      navegar(`/comandas/${data.id_comanda}/tickets?imprimir=1${esEdicion ? "&modificada=1" : ""}`, { state: { aviso, resaltar: data.id_comanda } });
+      // Al editar: si solo se sumaron productos, el ticket lleva solo eso (la cocina ya tiene lo demás)
+      const agregados = esEdicion ? lineasAgregadas(comanda.items, data.items) : [];
+      const tipoTicket = !esEdicion ? "" : agregados.length ? "&agregado=1" : "&modificada=1";
+      navegar(`/comandas/${data.id_comanda}/tickets?imprimir=1${tipoTicket}`, { state: { aviso, resaltar: data.id_comanda, agregados } });
     } catch (e) {
       setError(mensajeDeError(e));
       setGuardando(false);

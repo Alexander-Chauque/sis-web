@@ -225,8 +225,10 @@ export function Tickets() {
   const navegar = useNavigate();
   // Recién guardada la comanda: se imprime sola y después vuelve al listado
   const alGuardar = parametros.get("imprimir") === "1";
-  const { aviso, resaltar } = useLocation().state || {};
+  const { aviso, resaltar, agregados } = useLocation().state || {};
   const modificada = parametros.get("modificada") === "1";
+  // Al editar sumando productos: llega solo lo agregado (si se recarga la página, se ve la comanda entera)
+  const agregado = parametros.get("agregado") === "1" && Array.isArray(agregados) && agregados.length > 0;
   const impresa = useRef(false);
 
   useEffect(() => {
@@ -246,7 +248,8 @@ export function Tickets() {
   if (cargando) return <Cargando />;
   if (!comanda) return <Alerta>{error}</Alerta>;
 
-  const tickets = ESTACIONES.map((e) => ({ ...e, productos: comanda.items.filter((i) => estacionDe(i) === e.clave) })).filter(
+  const lineas = agregado ? agregados : comanda.items;
+  const tickets = ESTACIONES.map((e) => ({ ...e, productos: lineas.filter((i) => estacionDe(i) === e.clave) })).filter(
     (t) => t.productos.length,
   );
   const anulada = ["anulado", "cancelado"].includes(comanda.estado_comanda);
@@ -306,6 +309,7 @@ export function Tickets() {
               </dl>
 
               {anulada && <div className="ticket-anulada">Comanda anulada: no preparar</div>}
+              {agregado && <div className="ticket-aviso">AGREGADO: preparar solo esto</div>}
               {modificada && <div className="ticket-aviso">COMANDA MODIFICADA</div>}
 
               <table className="ticket-tabla">
