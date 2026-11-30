@@ -12,13 +12,6 @@ import { AYUDA_CLAVE } from "../utils/formato";
 
 const ANIO = new Date().getFullYear();
 
-// Lo que se hace en el sistema, sobre la foto
-const RASGOS = [
-  { icono: "receipt_long", texto: "Comandas y mesas al instante" },
-  { icono: "point_of_sale", texto: "Caja y cobros del día" },
-  { icono: "bar_chart", texto: "Reportes y estadísticas" },
-];
-
 function CampoClave({ id, etiqueta, valor, onCambiar, autoComplete, autoFocus }) {
   const [visible, setVisible] = useState(false);
   return (
@@ -107,20 +100,13 @@ export default function Login() {
   return (
     <div className="vista-login login-nuevo">
       <div className="login-pantalla">
-        {/* Izquierda: la foto de la peña en tonos café, con el logo y lo que se hace en el sistema */}
+        {/* Izquierda: la foto de la peña en tonos café, con el logo */}
         <aside className="login-foto">
           <div className="login-marca">
             <img src="/img/logo.png" alt="Los Cardones" className="logo-marca" />
             <p className="slogan">SABORES QUE NOS UNEN</p>
             <p className="marca-frase">Tradición, música y gastronomía del norte argentino</p>
           </div>
-          <ul className="login-rasgos">
-            {RASGOS.map((r) => (
-              <li key={r.texto}>
-                <Icono nombre={r.icono} /> {r.texto}
-              </li>
-            ))}
-          </ul>
           <p className="login-direccion">
             <Icono nombre="location_on" />
             Balcarce 922 · Salta
@@ -131,9 +117,6 @@ export default function Login() {
         <main className="login-lado">
           <div className="login-caja">
             <img src="/img/logo-claro.png" alt="Los Cardones" className="login-logo-claro" />
-            <span className="login-acceso">
-              <Icono nombre="verified_user" /> Acceso exclusivo para el personal
-            </span>
 
             <div className="form-contenido">
               <h1>
