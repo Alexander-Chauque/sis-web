@@ -380,28 +380,34 @@ body .btn-limpiar-filtros .material-symbols-outlined {
   }
 }
 
-/* ===== Encabezado y menú en borravino salteño (como el poncho), con detalles naranja ===== */
+/* ===== Menú lateral café (como la madera del local) y barra superior blanca, con detalles naranja ===== */
 :root {
-  --borravino: #7a1f2b;
-  --borravino-oscuro: #5e1520;
-  --menu-fondo: linear-gradient(180deg, #7a1f2b 0%, #5e1520 100%);
-  --menu-texto: #f3dfe2;
-  --menu-hover: rgba(255, 255, 255, 0.09);
+  --menu-fondo: linear-gradient(180deg, #3a2a1e 0%, #2a1e15 100%);
+  --menu-texto: #eadbc8;
+  --menu-hover: rgba(255, 255, 255, 0.07);
   --menu-activo-fondo: rgba(245, 166, 35, 0.2);
   --menu-activo-texto: #ffc861;
-  --menu-etiqueta: #d9a5ad;
-  --topbar-fondo: #7a1f2b;
-  --topbar-texto: #ffffff;
-  --topbar-boton: rgba(255, 255, 255, 0.1);
-  --topbar-boton-hover: rgba(255, 255, 255, 0.18);
+  --menu-etiqueta: #b49a80;
+  --topbar-fondo: #ffffff;
+  --topbar-texto: #1f2937;
+  --topbar-texto-suave: #6b7280;
+  --topbar-linea: #e5e7eb;
+  --topbar-boton: #f5f1ea;
+  --topbar-boton-hover: #ede6da;
+  --topbar-icono-fondo: #fff4e0;
+  --topbar-icono: #e67e00;
 }
 
 [data-tema="oscuro"] {
-  --menu-fondo: linear-gradient(180deg, #4a1119 0%, #330b11 100%);
-  --topbar-fondo: #4a1119;
-  --topbar-texto: #f5e9eb;
-  --topbar-boton: rgba(255, 255, 255, 0.08);
-  --topbar-boton-hover: rgba(255, 255, 255, 0.15);
+  --menu-fondo: linear-gradient(180deg, #2a1f17 0%, #1c140e 100%);
+  --topbar-fondo: #232323;
+  --topbar-texto: #f3f4f6;
+  --topbar-texto-suave: #a8a8a8;
+  --topbar-linea: #404040;
+  --topbar-boton: #2f2f2f;
+  --topbar-boton-hover: #3a3a3a;
+  --topbar-icono-fondo: #3a2f18;
+  --topbar-icono: #fbbf24;
 }
 
 /* El fondo del menú puede ser degradado: se pinta como imagen */
@@ -409,11 +415,11 @@ body .btn-limpiar-filtros .material-symbols-outlined {
   background: var(--menu-fondo);
 }
 
-/* Barra superior: borravino con un hilo naranja abajo, como la guarda del poncho */
+/* Barra superior blanca con una línea naranja abajo */
 .topbar {
   background: var(--topbar-fondo);
   border-bottom: 3px solid var(--acento, #f5a623);
-  box-shadow: 0 2px 10px rgba(74, 17, 25, 0.25);
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.05);
   gap: 16px;
 }
 
@@ -429,7 +435,7 @@ body .btn-limpiar-filtros .material-symbols-outlined {
   gap: 10px;
   min-width: 0;
   padding-left: 16px;
-  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 1px solid var(--topbar-linea);
   color: var(--topbar-texto);
 }
 
@@ -440,8 +446,8 @@ body .btn-limpiar-filtros .material-symbols-outlined {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: rgba(245, 166, 35, 0.22);
-  color: #ffc861;
+  background: var(--topbar-icono-fondo);
+  color: var(--topbar-icono);
 }
 
 .topbar-seccion-icono .material-symbols-outlined {
@@ -460,7 +466,7 @@ body .btn-limpiar-filtros .material-symbols-outlined {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--topbar-texto-suave);
 }
 
 .topbar-seccion strong {
@@ -491,7 +497,7 @@ body .btn-limpiar-filtros .material-symbols-outlined {
 
 .topbar-fecha .material-symbols-outlined {
   font-size: 17px;
-  color: #ffc861;
+  color: var(--topbar-icono);
 }
 
 /* Usuario: nombre arriba y cargo abajo */
@@ -510,7 +516,7 @@ body .btn-limpiar-filtros .material-symbols-outlined {
 }
 
 .user-datos .user-cargo {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--topbar-texto-suave);
   font-size: 0.72rem;
   font-weight: 500;
 }
