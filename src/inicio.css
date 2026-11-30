@@ -972,3 +972,33 @@
   background-color: #fee2e2;
   color: #b91c1c;
 }
+
+/* ===== Foto del inicio de borde a borde: pegada a la barra de arriba y a los dos lados ===== */
+/* El área de contenido es el contenedor: 100cqw es su ancho sin el relleno */
+.contenido:has(.inicio--renovado) {
+  --relleno-contenido: 28px;
+  container-type: inline-size;
+}
+
+.inicio--renovado .inicio-banner {
+  /* Sale del relleno del contenido y del ancho máximo del inicio */
+  margin-top: calc(-1 * var(--relleno-contenido));
+  margin-inline: calc(50% - 50cqw - var(--relleno-contenido));
+  min-height: 210px;
+  /* El texto queda alineado con las tarjetas de abajo */
+  padding-block: 32px;
+  padding-inline: calc(var(--relleno-contenido) + max(0px, (100cqw - 1280px) / 2) + 8px);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .contenido:has(.inicio--renovado) {
+    --relleno-contenido: 16px;
+  }
+
+  .inicio--renovado .inicio-banner {
+    min-height: 0;
+    padding-block: 24px;
+  }
+}
