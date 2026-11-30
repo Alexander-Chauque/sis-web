@@ -10,13 +10,9 @@ import { Notificar } from "../../components/Mensajes";
 import { useCarga } from "../../hooks/useCarga";
 import { api, mensajeDeError } from "../../services/api";
 import "../../perfil.css";
+import { CabeceraCuenta } from "./Cuenta";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
-function iniciales(nombre = "") {
-  const partes = nombre.trim().split(/\s+/).filter(Boolean);
-  return ((partes[0]?.[0] || "") + (partes[1]?.[0] || "")).toUpperCase() || "?";
-}
 
 function plural(n, palabra) {
   return n === 1 ? palabra : `${palabra}s`;
@@ -85,29 +81,23 @@ export default function MiPerfil() {
   };
 
   return (
-    <div className="vista-perfil">
+    <div className="vista-perfil vista-cuenta">
       <Notificar tipo="success" texto={aviso} onListo={() => setAviso("")} />
       <Notificar texto={error} onListo={() => setError("")} />
 
-      {/* Quién soy */}
-      <section className="perfil-hero" aria-labelledby="perfil-nombre">
-        <span className="perfil-hero-avatar" aria-hidden="true">
-          {iniciales(nombre)}
-        </span>
-        <div className="perfil-hero-texto">
-          <h1 id="perfil-nombre">{nombre}</h1>
-          <div className="perfil-hero-meta">
-            <span className="perfil-cargo">
-              <Icono nombre="workspace_premium" /> {p.cargo || "Usuario"}
+      {/* Quién soy: la misma cabecera que Contraseña y Mis permisos, con las pestañas */}
+      <CabeceraCuenta
+        nombre={nombre}
+        usuario={p.usuario}
+        cargo={p.cargo}
+        extra={
+          p.fecha_ingreso && (
+            <span>
+              <Icono nombre="event" /> En Los Cardones desde {mesYAnio(p.fecha_ingreso)}
             </span>
-            <span>@{p.usuario}</span>
-            {p.fecha_ingreso && <span>En Los Cardones desde {mesYAnio(p.fecha_ingreso)}</span>}
-          </div>
-        </div>
-        <Link to="/cuenta/contrasena" className="btn btn-outline-secondary perfil-hero-accion">
-          <Icono nombre="key" /> Cambiar contraseña
-        </Link>
-      </section>
+          )
+        }
+      />
 
       {p.debe_cambiar_contrasena && (
         <div className="perfil-aviso">

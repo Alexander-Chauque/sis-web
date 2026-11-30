@@ -351,3 +351,628 @@
   font-weight: 600;
   color: var(--texto);
 }
+
+/* =====================================================================
+   MI CUENTA (Mi perfil, Contraseña y Mis permisos): cabecera café con el
+   usuario, pestañas y paneles, con el mismo estilo que el menú de usuario
+   ===================================================================== */
+.vista-cuenta {
+  --c-superficie: var(--fondo-panel, #ffffff);
+  --c-borde: var(--borde-suave, #eef0f3);
+  --c-texto: var(--texto, #1f2937);
+  --c-suave: var(--texto-suave, #6b7280);
+  --c-acento: #e67e00;
+  --c-acento-fondo: #fff4e0;
+  --c-ok: #047857;
+  --c-ok-fondo: #ecfdf5;
+  --c-no: #9ca3af;
+  --c-no-fondo: #f3f4f6;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+[data-tema="oscuro"] .vista-cuenta {
+  --c-acento: #fbbf24;
+  --c-acento-fondo: #3a2f18;
+  --c-ok: #6ee7b7;
+  --c-ok-fondo: rgba(16, 185, 129, 0.14);
+  --c-no: #8a8a8a;
+  --c-no-fondo: #333333;
+}
+
+/* Mi perfil en tema oscuro (sus colores estaban fijos en claro) */
+[data-tema="oscuro"] .vista-perfil {
+  --superficie: #2a2a2a;
+  --texto: #e8e8e8;
+  --texto-suave: #a8a8a8;
+  --borde: #404040;
+  --borde-suave: #353535;
+  --acento-suave: #3a2f18;
+  --acento-texto: #fbbf24;
+}
+
+/* ---------- Cabecera café ---------- */
+.cuenta-cabecera {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 28px;
+  overflow: hidden;
+  border-bottom: 3px solid #f5a623;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #3a2a1e 0%, #2a1e15 100%);
+  box-shadow: 0 10px 26px rgba(42, 30, 21, 0.22);
+  color: #ffffff;
+}
+
+/* Un cardón grande y transparente de fondo, a la derecha */
+.cuenta-cabecera::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -40px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 166, 35, 0.18) 0%, rgba(245, 166, 35, 0) 70%);
+  pointer-events: none;
+}
+
+.cuenta-cabecera-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f5a623 0%, #e67e00 100%);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.cuenta-cabecera-texto {
+  min-width: 0;
+}
+
+.vista-cuenta .cuenta-cabecera h1 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.cuenta-cabecera-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  color: #d8c8b4;
+  font-size: 13.5px;
+}
+
+.cuenta-cabecera-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cuenta-cabecera-meta .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.cuenta-cargo {
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: rgba(245, 166, 35, 0.22);
+  color: #ffc861;
+  font-weight: 600;
+}
+
+/* ---------- Pestañas ---------- */
+.cuenta-pestanias {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  overflow-x: auto;
+  border: 1px solid var(--c-borde);
+  border-radius: 12px;
+  background: var(--c-superficie);
+}
+
+.vista-cuenta a.cuenta-pestania {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  color: var(--c-suave);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.vista-cuenta a.cuenta-pestania .material-symbols-outlined {
+  font-size: 19px;
+}
+
+.vista-cuenta a.cuenta-pestania:hover {
+  background: var(--c-acento-fondo);
+  color: var(--c-texto);
+}
+
+.vista-cuenta a.cuenta-pestania.active {
+  background: linear-gradient(135deg, #f5a623 0%, #e67e00 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(230, 126, 0, 0.3);
+}
+
+/* ---------- Paneles ---------- */
+.cuenta-panel {
+  padding: 22px 24px;
+  border: 1px solid var(--c-borde);
+  border-radius: 16px;
+  background: var(--c-superficie);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.05);
+}
+
+.cuenta-panel-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cuenta-panel-cabecera h2 {
+  margin: 0;
+  color: var(--c-texto);
+  font-size: 19px;
+}
+
+.cuenta-panel-cabecera p {
+  margin: 2px 0 0;
+  color: var(--c-suave);
+  font-size: 13.5px;
+}
+
+.cuenta-panel-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--c-acento-fondo);
+  color: var(--c-acento);
+}
+
+.cuenta-panel-icono .material-symbols-outlined {
+  font-size: 22px;
+}
+
+.cuenta-dos-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* ---------- Contraseña ---------- */
+.clave-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.clave-grupo label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--c-texto);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.clave-entrada {
+  position: relative;
+}
+
+.clave-entrada .clave-candado {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--c-suave);
+  font-size: 19px;
+  pointer-events: none;
+}
+
+.clave-entrada input {
+  width: 100%;
+  height: 44px;
+  padding: 0 46px 0 40px;
+  border: 1px solid var(--borde-campo, #d1d5db);
+  border-radius: 10px;
+  background: var(--fondo-campo, #ffffff);
+  color: var(--c-texto);
+  font-size: 15px;
+}
+
+.clave-entrada input:focus {
+  border-color: #f5a623;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25);
+}
+
+.clave-ojo {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--c-suave);
+  cursor: pointer;
+}
+
+.clave-ojo:hover {
+  background: var(--c-acento-fondo);
+  color: var(--c-acento);
+}
+
+.clave-fuerza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.clave-fuerza-barra {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--c-no-fondo);
+}
+
+.clave-fuerza-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ef4444;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.clave-fuerza.nivel-2 .clave-fuerza-barra > span { background: #f59e0b; }
+.clave-fuerza.nivel-3 .clave-fuerza-barra > span { background: #84cc16; }
+.clave-fuerza.nivel-4 .clave-fuerza-barra > span { background: #10b981; }
+
+.clave-fuerza small {
+  min-width: 64px;
+  color: var(--c-suave);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.clave-coincide,
+.clave-no-coincide {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.clave-coincide { color: var(--c-ok); }
+.clave-no-coincide { color: #dc2626; }
+
+.clave-coincide .material-symbols-outlined,
+.clave-no-coincide .material-symbols-outlined {
+  font-size: 17px;
+}
+
+.cuenta-alerta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13.5px;
+}
+
+.cuenta-botones-fila {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-borde);
+}
+
+.cuenta-requisitos h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--c-texto);
+  font-size: 16px;
+}
+
+.cuenta-requisitos h2 .material-symbols-outlined {
+  color: var(--c-acento);
+}
+
+.cuenta-requisitos ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.cuenta-requisitos li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-suave);
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.cuenta-requisitos li .material-symbols-outlined {
+  color: var(--c-no);
+  font-size: 20px;
+}
+
+.cuenta-requisitos li.cumple {
+  color: var(--c-texto);
+  font-weight: 600;
+}
+
+.cuenta-requisitos li.cumple .material-symbols-outlined {
+  color: #10b981;
+}
+
+.cuenta-consejo {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--c-acento-fondo);
+  color: var(--c-texto);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cuenta-consejo .material-symbols-outlined {
+  flex: none;
+  color: var(--c-acento);
+  font-size: 20px;
+}
+
+/* ---------- Mis permisos ---------- */
+.permisos-resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.permisos-resumen > div {
+  padding: 16px 18px;
+  border: 1px solid var(--c-borde);
+  border-radius: 14px;
+  background: var(--c-superficie);
+}
+
+.permisos-resumen-cargo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.permisos-resumen-cargo strong {
+  display: block;
+  color: var(--c-texto);
+  font-size: 16px;
+}
+
+.permisos-resumen-cargo small {
+  color: var(--c-suave);
+  font-size: 13px;
+}
+
+.permisos-resumen-dato {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.permisos-resumen-dato strong {
+  color: var(--c-texto);
+  font-size: 24px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.permisos-resumen-dato span {
+  color: var(--c-suave);
+  font-size: 12.5px;
+}
+
+.permisos-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.permisos-modulo-tarjeta {
+  padding: 14px 16px 16px;
+  border: 1px solid var(--c-borde);
+  border-radius: 14px;
+  background: var(--c-superficie);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.permisos-modulo-tarjeta:hover {
+  border-color: #f5a623;
+  box-shadow: 0 4px 14px rgba(230, 126, 0, 0.1);
+}
+
+.permisos-modulo-tarjeta header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.permisos-modulo-tarjeta header .cuenta-panel-icono {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.permisos-modulo-tarjeta header strong {
+  color: var(--c-texto);
+  font-size: 15px;
+}
+
+.permisos-sin {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--c-no-fondo);
+  color: var(--c-suave);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.permisos-modulo-tarjeta.sin-acceso .cuenta-panel-icono {
+  background: var(--c-no-fondo);
+  color: var(--c-no);
+}
+
+.permisos-acciones-grilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.permiso-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.permiso-accion .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.permiso-accion.si {
+  background: var(--c-ok-fondo);
+  color: var(--c-ok);
+}
+
+.permiso-accion.no {
+  background: var(--c-no-fondo);
+  color: var(--c-no);
+  text-decoration: line-through;
+}
+
+/* ---------- Mi perfil dentro del mismo estilo ---------- */
+.vista-cuenta.vista-perfil .perfil-tarjeta,
+.vista-cuenta.vista-perfil .perfil-dato-dia {
+  border-color: var(--c-borde);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.05);
+}
+
+.vista-cuenta.vista-perfil .perfil-dato-dia > .material-symbols-outlined {
+  border-radius: 12px;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  .cuenta-dos-columnas {
+    grid-template-columns: 1fr;
+  }
+
+  .permisos-resumen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .permisos-resumen-cargo {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .cuenta-cabecera {
+    padding: 20px 18px;
+    gap: 14px;
+  }
+
+  .cuenta-cabecera-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+  }
+
+  .vista-cuenta .cuenta-cabecera h1 {
+    font-size: 22px;
+  }
+
+  .cuenta-panel {
+    padding: 18px 16px;
+  }
+
+  .cuenta-botones-fila {
+    flex-direction: column-reverse;
+  }
+
+  .cuenta-botones-fila .btn {
+    width: 100%;
+  }
+
+  .permisos-resumen-dato strong {
+    font-size: 20px;
+  }
+}
+
+/* En celular las tres pestañas se reparten el ancho, sin íconos */
+@media (max-width: 600px) {
+  .vista-cuenta a.cuenta-pestania {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+
+  .vista-cuenta a.cuenta-pestania .material-symbols-outlined {
+    display: none;
+  }
+}
