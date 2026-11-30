@@ -143,7 +143,19 @@ export default function DetalleComanda() {
                       </>
                     )}
                   </td>
-                  <td style={{ textAlign: "center" }}>{item.cantidad}</td>
+                  <td style={{ textAlign: "center" }}>
+                    {item.cantidad}
+                    {/* Lo que ya se cobró de este producto (cobro por productos o pago del total) */}
+                    {item.pagado > 0 && (
+                      <>
+                        <br />
+                        <span className={`chip-pagado ${item.pagado < item.cantidad ? "parte" : ""}`}>
+                          <Icono nombre={item.pagado < item.cantidad ? "timelapse" : "check_circle"} />
+                          {item.pagado < item.cantidad ? `${item.pagado} pagado${item.pagado === 1 ? "" : "s"}` : "Pagado"}
+                        </span>
+                      </>
+                    )}
+                  </td>
                   <td style={{ textAlign: "right" }}>{pesos(item.precio)}</td>
                   <td style={{ textAlign: "right", fontWeight: 600 }}>{pesos(Number(item.precio) * item.cantidad)}</td>
                 </tr>
@@ -164,6 +176,25 @@ export default function DetalleComanda() {
             <span>Pagado: {pesos(comanda.total_pagado)}</span>
             <strong>{Number(comanda.saldo_pendiente) > 0 ? `Saldo: ${pesos(comanda.saldo_pendiente)}` : "Saldado"}</strong>
           </div>
+        )}
+        {/* Cada pago: cuándo, con qué y qué productos cubrió */}
+        {comanda.pagos?.length > 0 && (
+          <ul className="pagos-comanda" aria-label="Pagos de la comanda">
+            {comanda.pagos.map((pago) => (
+              <li key={pago.id_pago}>
+                <Icono nombre="paid" />
+                <div>
+                  <span>
+                    {pago.metodo} · {fechaYHora(pago.fecha_hora)}
+                  </span>
+                  <small>
+                    {pago.productos?.length ? pago.productos.map((p) => `${p.cantidad}× ${p.nombre}`).join(", ") : "Pago de un monto, sin productos"}
+                  </small>
+                </div>
+                <strong>{pesos(pago.monto)}</strong>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
