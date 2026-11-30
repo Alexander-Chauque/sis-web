@@ -60,7 +60,7 @@ function Tendencia({ hoy, ayer }) {
 
 function Indicador({ a, icono, tono = "naranja", nombre, valor, detalle, extra }) {
   return (
-    <Link to={a} className="inicio-indicador">
+    <Link to={a} className={`inicio-indicador con-tono-${tono}`}>
       <div className="inicio-indicador-cabecera">
         <span className="inicio-indicador-nombre">{nombre}</span>
         <Icono nombre={icono} className={`inicio-indicador-icono tono-${tono}`} />
@@ -76,7 +76,7 @@ function Indicador({ a, icono, tono = "naranja", nombre, valor, detalle, extra }
 
 function CabeceraPanel({ id, icono, tono = "naranja", titulo, texto, a, enlace }) {
   return (
-    <div className="inicio-panel-cabecera">
+    <div className={`inicio-panel-cabecera con-tono-${tono}`}>
       <div className="inicio-panel-titulo">
         {icono && <Icono nombre={icono} className={`inicio-panel-icono tono-${tono}`} />}
         <div>

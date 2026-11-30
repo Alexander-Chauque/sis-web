@@ -1029,3 +1029,33 @@
     animation: none;
   }
 }
+
+/* ===== Color en las tarjetas del inicio: cada una con el tono de su ícono ===== */
+/* --t: color fuerte (línea de arriba) · --t-suave: fondo teñido */
+.con-tono-naranja { --t: #f5a623; --t-suave: #fff7e8; }
+.con-tono-verde { --t: #22c55e; --t-suave: #effcf3; }
+.con-tono-ambar { --t: #f59e0b; --t-suave: #fff8e6; }
+.con-tono-azul { --t: #3b82f6; --t-suave: #eff5ff; }
+.con-tono-rojo { --t: #ef4444; --t-suave: #fef2f2; }
+
+[data-tema="oscuro"] .con-tono-naranja { --t-suave: rgba(245, 166, 35, 0.1); }
+[data-tema="oscuro"] .con-tono-verde { --t-suave: rgba(34, 197, 94, 0.1); }
+[data-tema="oscuro"] .con-tono-ambar { --t-suave: rgba(245, 158, 11, 0.1); }
+[data-tema="oscuro"] .con-tono-azul { --t-suave: rgba(59, 130, 246, 0.1); }
+[data-tema="oscuro"] .con-tono-rojo { --t-suave: rgba(239, 68, 68, 0.1); }
+
+/* Números del día: línea de color arriba y el fondo teñido que se desvanece hacia abajo */
+.inicio--renovado .inicio-indicador[class*="con-tono-"] {
+  border-top: 4px solid var(--t);
+  background: linear-gradient(180deg, var(--t-suave) 0%, var(--fondo-panel, #ffffff) 85%);
+}
+
+.inicio--renovado .inicio-indicador[class*="con-tono-"]:hover {
+  border-color: var(--t);
+}
+
+/* Paneles: la cabecera teñida con una línea de color arriba */
+.inicio--renovado .inicio-panel-cabecera[class*="con-tono-"] {
+  background: var(--t-suave);
+  box-shadow: inset 0 4px 0 var(--t);
+}
