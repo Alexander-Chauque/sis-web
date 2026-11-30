@@ -853,3 +853,107 @@ body .panel-usuario-salir:hover {
   border-color: rgba(16, 185, 129, 0.25);
   background-color: rgba(16, 185, 129, 0.06);
 }
+
+/* =====================================================================
+   DETALLES CON COLOR (platos, bebidas, ingredientes, empleados, cargos,
+   gastos, ventas, auditoría...): el mismo estilo que el detalle de comanda.
+   Cada dato toma un tono por turno: azul, verde, naranja y ámbar.
+   ===================================================================== */
+:is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 1) { --t: #3b82f6; --t-suave: #eff5ff; --t-texto: #1d4ed8; }
+:is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 2) { --t: #22c55e; --t-suave: #effcf3; --t-texto: #15803d; }
+:is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 3) { --t: #f5a623; --t-suave: #fff7e8; --t-texto: #c2410c; }
+:is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 4) { --t: #f59e0b; --t-suave: #fff8e6; --t-texto: #b45309; }
+
+[data-tema="oscuro"] :is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 1) { --t-suave: rgba(59, 130, 246, 0.14); --t-texto: #93c5fd; }
+[data-tema="oscuro"] :is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 2) { --t-suave: rgba(34, 197, 94, 0.14); --t-texto: #86efac; }
+[data-tema="oscuro"] :is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 3) { --t-suave: rgba(245, 166, 35, 0.14); --t-texto: #fbbf24; }
+[data-tema="oscuro"] :is(.detalle-subtarjetas > .subtarjeta, .grid-datos > .dato-item, .info-grid-4 > .info-item):nth-child(4n + 4) { --t-suave: rgba(245, 158, 11, 0.14); --t-texto: #fcd34d; }
+
+/* El precio (destacado) siempre en naranja, y la descripción (ancha) en gris */
+.detalle-subtarjetas > .subtarjeta.subtarjeta-destacada { --t: #f5a623; --t-suave: #fff4e0; --t-texto: #c2410c; }
+.detalle-subtarjetas > .subtarjeta.subtarjeta-ancha { --t: #9ca3af; --t-suave: #f9fafb; --t-texto: #4b5563; }
+[data-tema="oscuro"] .detalle-subtarjetas > .subtarjeta.subtarjeta-destacada { --t-suave: rgba(245, 166, 35, 0.16); --t-texto: #fbbf24; }
+[data-tema="oscuro"] .detalle-subtarjetas > .subtarjeta.subtarjeta-ancha { --t: #6b7280; --t-suave: rgba(255, 255, 255, 0.03); --t-texto: #a8a8a8; }
+
+/* Recuadros (Precio, Categoría, Descripción...) */
+.detalle-subtarjetas > .subtarjeta {
+  border: none;
+  border-left: 4px solid var(--t);
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--t-suave) 0%, transparent 140%);
+}
+
+.detalle-subtarjetas > .subtarjeta .subtarjeta-header .material-symbols-outlined,
+.detalle-subtarjetas > .subtarjeta .subtarjeta-label {
+  color: var(--t-texto);
+}
+
+.detalle-subtarjetas > .subtarjeta .subtarjeta-label {
+  font-weight: 600;
+}
+
+/* Datos con etiqueta arriba (Usuario, DNI, Correo...) */
+.grid-datos > .dato-item .dato-label {
+  color: var(--t-texto);
+  font-weight: 600;
+}
+
+.grid-datos > .dato-item .dato-valor {
+  border-left: 3px solid var(--t);
+  background: linear-gradient(90deg, var(--t-suave) 0%, var(--fondo-panel, #ffffff) 70%);
+}
+
+.grid-datos > .dato-item .dato-valor .material-symbols-outlined {
+  color: var(--t-texto);
+}
+
+/* Datos generales con ícono (ventas y comanda) */
+.info-grid-4 > .info-item {
+  padding: 12px 14px;
+  border-left: 4px solid var(--t);
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--t-suave) 0%, transparent 100%);
+}
+
+.info-grid-4 > .info-item .info-icono {
+  background-color: var(--fondo-panel, #ffffff);
+  color: var(--t-texto);
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06);
+}
+
+.info-grid-4 > .info-item .info-label {
+  color: var(--t-texto);
+  font-weight: 600;
+}
+
+/* Títulos de sección (Datos personales, Ingredientes...): fondo crema y línea naranja */
+.seccion-detalle > .seccion-titulo {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff7e8;
+  box-shadow: inset 0 3px 0 #f5a623;
+}
+
+[data-tema="oscuro"] .seccion-detalle > .seccion-titulo {
+  background: rgba(245, 166, 35, 0.1);
+}
+
+/* Cabecera del perfil (empleados): café como el menú, con línea naranja */
+.perfil-header {
+  border-bottom: 3px solid #f5a623;
+  background: linear-gradient(120deg, #3a2a1e 0%, #2a1e15 100%);
+}
+
+[data-tema="oscuro"] .perfil-header {
+  background: linear-gradient(120deg, #2a1f17 0%, #1c140e 100%);
+}
+
+/* Etiqueta de arriba del detalle ("Nombre del plato"...) en naranja */
+.detalle-cabecera .detalle-label {
+  color: #c2410c;
+  font-weight: 600;
+}
+
+[data-tema="oscuro"] .detalle-cabecera .detalle-label {
+  color: #fbbf24;
+}
