@@ -10,6 +10,7 @@ import { Cobro } from "./Cobro";
 import { Icono } from "../../components/Icono";
 import { useAuth } from "../../context/AuthContext";
 import { useCarga } from "../../hooks/useCarga";
+import { useConfirmar } from "../../hooks/useConfirmar";
 import { api, mensajeDeError } from "../../services/api";
 import { dinero, normalizar } from "../../utils/formato";
 import { ELEMENTOS, MESAS, PILARES, PROPORCION, posicion, ZONAS } from "./planoSalon";
@@ -485,6 +486,48 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
   );
 }
 
+// Si hay un pedido sin guardar, avisa antes de salir: al cerrar o recargar la pestaña
+// (aviso del navegador) y al tocar un enlace del sistema (ventana propia)
+function useAvisoSinGuardar(activo) {
+  const confirmar = useConfirmar();
+  const navegar = useNavigate();
+  useEffect(() => {
+    if (!activo) return undefined;
+    const alSalir = (evento) => {
+      evento.preventDefault();
+      evento.returnValue = "";
+    };
+    const alTocar = async (evento) => {
+      const enlace = evento.target.closest?.("a[href]");
+      if (!enlace || enlace.target === "_blank" || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.button !== 0) return;
+      const destino = new URL(enlace.href, window.location.href);
+      if (destino.origin !== window.location.origin) return;
+      evento.preventDefault();
+      evento.stopPropagation();
+      const salir = await confirmar({
+        titulo: "Pedido sin guardar",
+        mensaje: "Tenés productos o cambios sin guardar en esta comanda. Si salís, se pierden.",
+        textoConfirmar: "Salir sin guardar",
+        iconoConfirmar: "logout",
+        icono: "warning",
+        peligro: true,
+      });
+      if (salir) {
+        window.removeEventListener("beforeunload", alSalir);
+        document.removeEventListener("click", alTocar, true);
+        navegar(destino.pathname + destino.search + destino.hash);
+      }
+    };
+    window.addEventListener("beforeunload", alSalir);
+    // En la fase de captura: antes de que el enlace de React cambie de pantalla
+    document.addEventListener("click", alTocar, true);
+    return () => {
+      window.removeEventListener("beforeunload", alSalir);
+      document.removeEventListener("click", alTocar, true);
+    };
+  }, [activo, confirmar, navegar]);
+}
+
 const pesosCortos = (valor) => `$${Math.round(Number(valor) || 0).toLocaleString("es-AR")}`;
 
 function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano }) {
@@ -514,6 +557,14 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
   // Con pagos se puede cambiar el pedido (incluso quitar algo cargado por error),
   // siempre que el total no quede por debajo de lo que ya se pagó
   const pagado = Number(comanda?.total_pagado || 0);
+  // Unidades ya cobradas de cada producto (cobro por productos o pago del total): no se pueden quitar
+  const pagadoPor = useMemo(() => {
+    const porProducto = {};
+    for (const item of comanda?.items || []) {
+      if (item.pagado) porProducto[clave(item)] = (porProducto[clave(item)] || 0) + item.pagado;
+    }
+    return porProducto;
+  }, [comanda]);
 
   const visibles = useMemo(() => {
     const texto = normalizar(buscar.trim());
@@ -533,6 +584,12 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
   }, [productos, tipo]);
 
   const total = pedido.reduce((suma, i) => suma + Number(i.precio) * i.cantidad, 0);
+
+  // ¿Hay cambios sin guardar? Se compara con cómo estaba al abrir la pantalla
+  const huella = (lineas, m, z, o) => JSON.stringify([lineas.map((i) => [i.tipo, i.id, i.cantidad, i.nota.trim()]), m, z, o.trim()]);
+  const [original] = useState(() => huella(pedido, mesa, mozo, observaciones));
+  const sinGuardar = !guardando && huella(pedido, mesa, mozo, observaciones) !== original;
+  useAvisoSinGuardar(sinGuardar);
 
   // Producto con la ventana de notas abierta, y el último sumado (para marcarlo un instante)
   const [notasDe, setNotasDe] = useState(null);
@@ -566,11 +623,20 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
     }
   });
 
-  // ¿Se puede bajar esta línea a esa cantidad sin que el total quede debajo de lo ya pagado?
+  // ¿Se puede bajar esta línea a esa cantidad? Ni el total puede quedar debajo de lo ya pagado,
+  // ni el producto debajo de las unidades que ya se cobraron
   const totalCon = (item, cantidad) => total - Number(item.precio) * item.cantidad + Number(item.precio) * cantidad;
-  const permitido = (item, cantidad) => !pagado || totalCon(item, cantidad) >= pagado - 0.005;
+  const productoCon = (item, cantidad) =>
+    pedido.filter((i) => clave(i) === clave(item)).reduce((suma, i) => suma + i.cantidad, 0) - item.cantidad + cantidad;
+  const cubreLoCobrado = (item, cantidad) => productoCon(item, cantidad) >= (pagadoPor[clave(item)] || 0);
+  const permitido = (item, cantidad) => cubreLoCobrado(item, cantidad) && (!pagado || totalCon(item, cantidad) >= pagado - 0.005);
 
   const cambiarCantidad = (item, cantidad) => {
+    if (!cubreLoCobrado(item, Math.max(cantidad, 0))) {
+      const cobrados = pagadoPor[clave(item)];
+      setError(`Ya se cobraron ${cobrados} × ${item.nombre}: no se puede dejar menos de ${cobrados === 1 ? "eso" : cobrados}.`);
+      return;
+    }
     if (!permitido(item, Math.max(cantidad, 0))) {
       setError(
         `No se puede: el total quedaría en ${dinero(totalCon(item, Math.max(cantidad, 0)))} y ya se pagaron ${dinero(pagado)}. Lo pagado no se puede devolver desde acá.`,
@@ -648,6 +714,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
       {pagado > 0 && (
         <Alerta tipo="warning">
           Ya se pagaron {dinero(comanda.total_pagado)} de esta comanda. Podés cambiar el pedido y quitar lo que se cargó por error, mientras el total no quede por debajo de lo ya pagado.
+          {Object.keys(pagadoPor).length > 0 && " Lo marcado como pagado no se puede quitar."}
         </Alerta>
       )}
 
@@ -799,9 +866,21 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                       <div className="small text-secondary">
                         {dinero(item.precio)} · <strong>{dinero(Number(item.precio) * cantidad)}</strong>
                       </div>
+                      {pagadoPor[k] > 0 && (
+                        <span className={`chip-pagado ${pagadoPor[k] < cantidad ? "parte" : ""}`}>
+                          <Icono nombre={pagadoPor[k] < cantidad ? "timelapse" : "check_circle"} />
+                          {pagadoPor[k] < cantidad ? `${pagadoPor[k]} pagado${pagadoPor[k] === 1 ? "" : "s"}` : "Pagado"}
+                        </span>
+                      )}
                     </div>
                     <div className="contador-cantidad">
-                      <button type="button" aria-label={`Quitar uno de ${item.nombre}`} onClick={() => cambiarCantidad(ultima, ultima.cantidad - 1)}>
+                      <button
+                        type="button"
+                        aria-label={`Quitar uno de ${item.nombre}`}
+                        disabled={cantidad <= (pagadoPor[k] || 0)}
+                        title={cantidad <= (pagadoPor[k] || 0) ? "Ya está pagado: no se puede quitar" : undefined}
+                        onClick={() => cambiarCantidad(ultima, ultima.cantidad - 1)}
+                      >
                         <Icono nombre={cantidad === 1 && permitido(ultima, 0) ? "delete" : "remove"} />
                       </button>
                       <input
