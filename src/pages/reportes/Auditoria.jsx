@@ -23,6 +23,7 @@ export default function Auditoria() {
   const [detalle, setDetalle] = useState(null);
   const [error, setError] = useState("");
   const [exportando, setExportando] = useState(false);
+  const [generandoPDF, setGenerandoPDF] = useState(false);
 
   const datos = logs.datos;
 
@@ -45,11 +46,42 @@ export default function Auditoria() {
     }
   };
 
+  // El PDF lo arma Django con el diseño del comprobante, con los mismos filtros que la tabla
+  const exportarPDF = async () => {
+    setError("");
+    setGenerandoPDF(true);
+    try {
+      const { pagina: _pagina, por_pagina: _porPagina, ...resto } = consulta;
+      const { data } = await api.get("/auditoria/pdf/", { params: resto, responseType: "blob", timeout: 60000 });
+      const enlace = document.createElement("a");
+      enlace.href = URL.createObjectURL(data);
+      enlace.download = `Auditoria_${fechaISO()}.pdf`;
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+    } catch (e) {
+      // Con responseType "blob" el error también llega como archivo: se lee como JSON
+      const cuerpo = e.response?.data;
+      if (cuerpo instanceof Blob) {
+        try {
+          e.response.data = JSON.parse(await cuerpo.text());
+        } catch {
+          // No era JSON: queda el mensaje general
+        }
+      }
+      setError(mensajeDeError(e));
+    } finally {
+      setGenerandoPDF(false);
+    }
+  };
+
   return (
     <div className="contenedor-listado">
       <Encabezado titulo="Log de Auditoría" subtitulo="Historial de todos los cambios realizados en el sistema." icono="history">
         <button type="button" className="btn btn-marca" disabled={!datos || exportando} onClick={exportar}>
           <Icono nombre="download" /> {exportando ? "Exportando..." : "Exportar Excel"}
+        </button>
+        <button type="button" className="btn btn-outline-secondary" disabled={!datos || generandoPDF} onClick={exportarPDF}>
+          <Icono nombre="picture_as_pdf" /> {generandoPDF ? "Generando..." : "Exportar PDF"}
         </button>
       </Encabezado>
       <Notificar texto={error || logs.error} onListo={() => setError("")} />
