@@ -1003,52 +1003,29 @@
   }
 }
 
-/* ===== Saludo del inicio: ícono del momento del día + "¡Hola, nombre!" y una frase ===== */
-.inicio-saludo {
+/* ===== Saludo del inicio: "¡Hola, nombre!" con una mano saludando al lado ===== */
+.inicio--renovado .inicio-banner h1.inicio-saludo {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 6px 0 4px;
+  gap: 10px;
 }
 
-.inicio-saludo-icono {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #f5a623 0%, #e67e00 100%);
-  box-shadow: 0 6px 18px rgba(230, 126, 0, 0.35);
-  color: #ffffff;
+.inicio-saludo-mano.material-symbols-outlined {
+  color: #ffc861;
+  font-size: 1em;
+  transform-origin: 70% 80%;
+  animation: saludar 2.4s ease-in-out 0.4s 2;
 }
 
-.inicio-saludo-icono .material-symbols-outlined {
-  font-size: 30px;
+/* Saluda dos veces al abrir el inicio */
+@keyframes saludar {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-8deg); }
 }
 
-.inicio--renovado .inicio-saludo h1 {
-  margin: 0;
-  line-height: 1.1;
-}
-
-.inicio-saludo-frase {
-  margin: 4px 0 0;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 15px;
-}
-
-@media (max-width: 600px) {
-  .inicio-saludo-icono {
-    width: 44px;
-    height: 44px;
-  }
-
-  .inicio-saludo-icono .material-symbols-outlined {
-    font-size: 25px;
-  }
-
-  .inicio-saludo-frase {
-    font-size: 13px;
+@media (prefers-reduced-motion: reduce) {
+  .inicio-saludo-mano.material-symbols-outlined {
+    animation: none;
   }
 }

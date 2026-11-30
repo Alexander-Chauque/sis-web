@@ -34,13 +34,6 @@ function diaYHora(valor) {
   return `${dos(d.getDate())}/${dos(d.getMonth() + 1)} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
 
-// Saludo con un ícono según el momento del día: sol a la mañana, atardecer a la tarde y luna a la noche
-function saludo(hora) {
-  if (hora >= 6 && hora < 13) return { icono: "wb_sunny", frase: "Que tengas una linda mañana en la peña" };
-  if (hora >= 13 && hora < 20) return { icono: "wb_twilight", frase: "Que tengas una linda tarde en la peña" };
-  return { icono: "dark_mode", frase: "Que tengas un gran servicio esta noche" };
-}
-
 // Fecha y hora que se actualizan solas
 function useAhora() {
   const [ahora, setAhora] = useState(() => new Date());
@@ -195,22 +188,16 @@ export default function Panel() {
     puede("reportes:leer") && { a: "/reportes", icono: "bar_chart", texto: "Reportes" },
   ].filter(Boolean);
 
-  const momento = saludo(ahora.getHours());
-
   return (
     <div className="inicio inicio--renovado">
       <header className="inicio-banner">
         <div className="inicio-banner-texto">
           <span className="inicio-banner-etiqueta">Peña folclórica · Restaurante · Salta</span>
-          <div className="inicio-saludo">
-            <span className="inicio-saludo-icono" aria-hidden="true">
-              <Icono nombre={momento.icono} />
-            </span>
-            <div>
-              <h1>¡Hola, {nombre}!</h1>
-              <p className="inicio-saludo-frase">{momento.frase}</p>
-            </div>
-          </div>
+          <h1 className="inicio-saludo">
+            ¡Hola, {nombre}!
+            {/* Mano saludando al lado del nombre */}
+            <Icono nombre="waving_hand" className="inicio-saludo-mano" />
+          </h1>
           <p className="inicio-banner-fecha-texto">
             <Icono nombre="calendar_today" />
             <span>
