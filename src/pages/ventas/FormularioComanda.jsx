@@ -293,9 +293,7 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
   const porNumero = new Map(mesas.map((m) => [m.numero_mesa, m]));
   const comandaDe = new Map((abiertas || []).map((c) => [c.id_comanda, c]));
   const enPlano = new Set(MESAS.map((m) => m.numero));
-  const fuera = mesas.filter((m) => !enPlano.has(m.numero_mesa) && ["libre", "sin-pedido"].includes(estadoDeMesa(m)));
-  const lugares = MESAS.map((lugar) => {
-    const mesa = porNumero.get(lugar.numero);
+  const conEstado = (lugar, mesa) => {
     // Al editar, la mesa de esta comanda cuenta como libre: se puede dejar o cambiar por otra
     const propia = comandaEditada && mesa?.comanda_abierta === comandaEditada;
     return {
@@ -304,7 +302,15 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
       estado: propia ? "libre" : estadoDeMesa(mesa),
       comanda: mesa?.comanda_abierta && !propia ? comandaDe.get(mesa.comanda_abierta) : null,
     };
-  });
+  };
+  const enDibujo = MESAS.map((lugar) => conEstado(lugar, porNumero.get(lugar.numero)));
+  // Mesas registradas con un número que no está en el dibujo (ej. la 43): van debajo del plano,
+  // con su estado como cualquier otra (libre, con pedido, demorada...)
+  const fuera = mesas
+    .filter((m) => !enPlano.has(m.numero_mesa))
+    .sort((a, b) => a.numero_mesa - b.numero_mesa)
+    .map((m) => conEstado({ numero: m.numero_mesa, fueraDelPlano: true }, m));
+  const lugares = [...enDibujo, ...fuera];
   const cuantas = (estado) => lugares.filter((l) => l.estado === estado).length;
   const demoradas = lugares.filter((l) => l.comanda && estaDemorada(l.comanda, minutosDesde(l.comanda.fecha_hora, ahora))).length;
   const actual = mesas.find((m) => String(m.id_mesa) === String(elegida));
@@ -313,6 +319,61 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
     .filter((l) => !comandaEditada && l.comanda && usuario?.id_empleado && l.comanda.mozo_id === usuario.id_empleado)
     .sort((a, b) => new Date(a.comanda.fecha_hora) - new Date(b.comanda.fecha_hora));
   const lugarPanel = lugares.find((l) => l.numero === panel && l.comanda);
+
+  // Una mesa: libre (se elige), con pedido (abre su panel), bloqueada al editar o sin cargar.
+  // Las del dibujo van en su lugar; las de "Fuera del plano", en fila con su número.
+  const dibujarMesa = (l) => {
+    const texto = l.fueraDelPlano ? (
+      <>Mesa {l.numero}</>
+    ) : (
+      <>
+        <strong>{l.numero}</strong>
+        <small>{l.capacidad} p.</small>
+      </>
+    );
+    const lugar = l.fueraDelPlano ? {} : { style: l.pos };
+    if (l.estado === "libre" || l.estado === "sin-pedido") {
+      return boton(l.mesa, texto, l.estado, {
+        ...lugar,
+        "aria-label": l.fueraDelPlano ? `Mesa ${l.numero}, fuera del plano` : `Mesa ${l.numero}, ${l.capacidad} lugares`,
+      });
+    }
+    if (l.estado === "ocupada" && comandaEditada) {
+      return (
+        <div key={l.numero} className="plano-mesa plano-mesa--ocupada plano-mesa--bloqueada" {...lugar} title={`Mesa ${l.numero} · Con pedido de otra comanda`}>
+          {texto}
+        </div>
+      );
+    }
+    if (l.estado === "ocupada") {
+      const minutos = l.comanda ? minutosDesde(l.comanda.fecha_hora, ahora) : 0;
+      const demorada = l.comanda && estaDemorada(l.comanda, minutos);
+      return (
+        <button
+          key={l.numero}
+          type="button"
+          className={`plano-mesa plano-mesa--ocupada ${demorada ? "plano-mesa--demorada" : ""}`}
+          {...lugar}
+          title={`Mesa ${l.numero} · Con pedido · Comanda #${l.mesa.comanda_abierta}`}
+          aria-label={`Mesa ${l.numero}, con pedido: ver opciones`}
+          disabled={!l.comanda}
+          onClick={() => setPanel(l.numero)}
+        >
+          {texto}
+          {l.comanda && (
+            <span className="plano-espera" aria-label={`Esperando ${minutos} minutos`}>
+              {textoEspera(minutos)}
+            </span>
+          )}
+        </button>
+      );
+    }
+    return (
+      <div key={l.numero} className="plano-mesa plano-mesa--sin-cargar" {...lugar} title={`Mesa ${l.numero} · No está cargada`}>
+        {texto}
+      </div>
+    );
+  };
 
   const boton = (mesa, texto, estado, extra = {}) => {
     const esElegida = String(mesa.id_mesa) === String(elegida);
@@ -404,59 +465,14 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
           {PILARES.map((pos, i) => (
             <div key={i} className="plano-pilar" style={pos} aria-hidden="true" />
           ))}
-          {lugares.map((l) => {
-            const texto = (
-              <>
-                <strong>{l.numero}</strong>
-                <small>{l.capacidad} p.</small>
-              </>
-            );
-            if (l.estado === "libre" || l.estado === "sin-pedido") {
-              return boton(l.mesa, texto, l.estado, { style: l.pos, "aria-label": `Mesa ${l.numero}, ${l.capacidad} lugares` });
-            }
-            if (l.estado === "ocupada" && comandaEditada) {
-              return (
-                <div key={l.numero} className="plano-mesa plano-mesa--ocupada plano-mesa--bloqueada" style={l.pos} title={`Mesa ${l.numero} · Con pedido de otra comanda`}>
-                  {texto}
-                </div>
-              );
-            }
-            if (l.estado === "ocupada") {
-              const minutos = l.comanda ? minutosDesde(l.comanda.fecha_hora, ahora) : 0;
-              const demorada = l.comanda && estaDemorada(l.comanda, minutos);
-              return (
-                <button
-                  key={l.numero}
-                  type="button"
-                  className={`plano-mesa plano-mesa--ocupada ${demorada ? "plano-mesa--demorada" : ""}`}
-                  style={l.pos}
-                  title={`Mesa ${l.numero} · Con pedido · Comanda #${l.mesa.comanda_abierta}`}
-                  aria-label={`Mesa ${l.numero}, con pedido: ver opciones`}
-                  disabled={!l.comanda}
-                  onClick={() => setPanel(l.numero)}
-                >
-                  {texto}
-                  {l.comanda && (
-                    <span className="plano-espera" aria-label={`Esperando ${minutos} minutos`}>
-                      {textoEspera(minutos)}
-                    </span>
-                  )}
-                </button>
-              );
-            }
-            return (
-              <div key={l.numero} className="plano-mesa plano-mesa--sin-cargar" style={l.pos} title={`Mesa ${l.numero} · No está cargada`}>
-                {texto}
-              </div>
-            );
-          })}
+          {enDibujo.map((l) => dibujarMesa(l))}
         </div>
       </div>
 
       {fuera.length > 0 && (
         <div className="plano-fuera">
           <span>Fuera del plano:</span>
-          {fuera.map((m) => boton(m, `Mesa ${m.numero_mesa}`, estadoDeMesa(m)))}
+          {fuera.map((l) => dibujarMesa(l))}
         </div>
       )}
 
