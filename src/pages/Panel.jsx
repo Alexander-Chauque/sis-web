@@ -34,7 +34,12 @@ function diaYHora(valor) {
   return `${dos(d.getDate())}/${dos(d.getMonth() + 1)} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
 
-const saludo = (hora) => (hora < 6 ? "Buenas noches" : hora < 13 ? "Buenos días" : hora < 20 ? "Buenas tardes" : "Buenas noches");
+// Saludo con un ícono según el momento del día: sol a la mañana, atardecer a la tarde y luna a la noche
+function saludo(hora) {
+  if (hora >= 6 && hora < 13) return { icono: "wb_sunny", frase: "Que tengas una linda mañana en la peña" };
+  if (hora >= 13 && hora < 20) return { icono: "wb_twilight", frase: "Que tengas una linda tarde en la peña" };
+  return { icono: "dark_mode", frase: "Que tengas un gran servicio esta noche" };
+}
 
 // Fecha y hora que se actualizan solas
 function useAhora() {
@@ -190,14 +195,22 @@ export default function Panel() {
     puede("reportes:leer") && { a: "/reportes", icono: "bar_chart", texto: "Reportes" },
   ].filter(Boolean);
 
+  const momento = saludo(ahora.getHours());
+
   return (
     <div className="inicio inicio--renovado">
       <header className="inicio-banner">
         <div className="inicio-banner-texto">
           <span className="inicio-banner-etiqueta">Peña folclórica · Restaurante · Salta</span>
-          <h1>
-            {saludo(ahora.getHours())}, {nombre}
-          </h1>
+          <div className="inicio-saludo">
+            <span className="inicio-saludo-icono" aria-hidden="true">
+              <Icono nombre={momento.icono} />
+            </span>
+            <div>
+              <h1>¡Hola, {nombre}!</h1>
+              <p className="inicio-saludo-frase">{momento.frase}</p>
+            </div>
+          </div>
           <p className="inicio-banner-fecha-texto">
             <Icono nombre="calendar_today" />
             <span>
