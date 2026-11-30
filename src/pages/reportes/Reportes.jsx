@@ -9,6 +9,7 @@ import { Encabezado } from "../../components/Comunes";
 import { Icono } from "../../components/Icono";
 import { Notificar } from "../../components/Mensajes";
 import { useCarga } from "../../hooks/useCarga";
+import { api, mensajeDeError } from "../../services/api";
 import { dinero, fecha, fechaISO, primeroDelMes } from "../../utils/formato";
 import Analitica from "./Analitica";
 import { ReporteConsolidado } from "./Consolidados";
@@ -161,6 +162,38 @@ export default function Reportes() {
     }
   };
 
+  // Ventas: el PDF lo arma Django con el diseño del comprobante. Las otras pestañas se imprimen como se ven.
+  const [generandoPDF, setGenerandoPDF] = useState(false);
+  const exportarPDF = async () => {
+    if (pestania !== "ventas") {
+      window.print();
+      return;
+    }
+    setError("");
+    setGenerandoPDF(true);
+    try {
+      const { data } = await api.get("/reportes/ventas/pdf/", { params: rango, responseType: "blob", timeout: 60000 });
+      const enlace = document.createElement("a");
+      enlace.href = URL.createObjectURL(data);
+      enlace.download = `Reporte_ventas_${rango.fecha_desde}_${rango.fecha_hasta}.pdf`;
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+    } catch (e) {
+      // Con responseType "blob" el error también llega como archivo: se lee como JSON
+      const cuerpo = e.response?.data;
+      if (cuerpo instanceof Blob) {
+        try {
+          e.response.data = JSON.parse(await cuerpo.text());
+        } catch {
+          // No era JSON: queda el mensaje general
+        }
+      }
+      setError(mensajeDeError(e));
+    } finally {
+      setGenerandoPDF(false);
+    }
+  };
+
   const filtrar = (evento) => {
     evento.preventDefault();
     if (borrador.fecha_desde && borrador.fecha_hasta && borrador.fecha_desde > borrador.fecha_hasta) {
@@ -225,8 +258,8 @@ export default function Reportes() {
               <button type="button" className="btn btn-outline-secondary" title="Descargar como imagen" disabled={!r || exportando} onClick={descargarImagen}>
                 <Icono nombre="image" /> {exportando ? "Generando..." : "Imagen"}
               </button>
-              <button type="button" className="btn btn-outline-secondary" title="Guardar como PDF" disabled={!r} onClick={() => window.print()}>
-                <Icono nombre="picture_as_pdf" /> PDF
+              <button type="button" className="btn btn-outline-secondary" title="Guardar como PDF" disabled={!r || generandoPDF} onClick={exportarPDF}>
+                <Icono nombre="picture_as_pdf" /> {generandoPDF ? "Generando..." : "PDF"}
               </button>
             </div>
           </div>
