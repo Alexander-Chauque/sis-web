@@ -168,9 +168,17 @@ function MenuUsuario({ usuario, cerrarSesion }) {
     setOscuro(!oscuro);
   };
 
-  const opcion = (a, icono, texto) => (
+  // Cada opción: ícono en un cuadradito, el nombre y una línea que explica para qué sirve
+  const opcion = (a, icono, texto, detalle) => (
     <Link to={a} className="panel-usuario-item" onClick={() => setAbierto(false)}>
-      <Icono nombre={icono} /> {texto}
+      <span className="panel-usuario-icono">
+        <Icono nombre={icono} />
+      </span>
+      <span className="panel-usuario-texto">
+        {texto}
+        <small>{detalle}</small>
+      </span>
+      <Icono nombre="chevron_right" className="panel-usuario-flecha" />
     </Link>
   );
 
@@ -194,26 +202,41 @@ function MenuUsuario({ usuario, cerrarSesion }) {
       </button>
       {abierto && (
         <div className="panel-usuario" id="panel-usuario">
+          {/* Cabecera en café, como el menú lateral: avatar, nombre, usuario y cargo */}
           <div className="panel-usuario-cabecera">
             <span className="user-avatar panel-usuario-avatar">{iniciales(usuario?.nombre)}</span>
             <div>
               <strong>{usuario?.nombre || usuario?.usuario}</strong>
-              <small>
-                {usuario?.usuario} · {usuario?.cargo || "Usuario"}
-              </small>
+              <small>@{usuario?.usuario}</small>
+              <span className="panel-usuario-cargo">
+                <Icono nombre="badge" /> {usuario?.cargo || "Usuario"}
+              </span>
             </div>
           </div>
-          {opcion("/cuenta/perfil", "person", "Mi perfil")}
-          {opcion("/cuenta/contrasena", "key", "Cambiar contraseña")}
-          {opcion("/cuenta/permisos", "verified_user", "Mis permisos")}
-          <button type="button" className="panel-usuario-item" role="switch" aria-checked={oscuro} onClick={cambiarTema}>
-            <Icono nombre="dark_mode" /> Modo oscuro
-            <span className="interruptor" aria-hidden="true" />
-          </button>
-          <hr className="panel-usuario-separador" />
-          <button type="button" className="panel-usuario-item panel-usuario-salir" onClick={cerrarSesion}>
-            <Icono nombre="power_settings_new" /> Cerrar sesión
-          </button>
+          <div className="panel-usuario-grupo">
+            <span className="panel-usuario-rotulo">Mi cuenta</span>
+            {opcion("/cuenta/perfil", "person", "Mi perfil", "Tus datos personales")}
+            {opcion("/cuenta/contrasena", "key", "Cambiar contraseña", "Para entrar al sistema")}
+            {opcion("/cuenta/permisos", "verified_user", "Mis permisos", "Lo que puede hacer tu cargo")}
+          </div>
+          <div className="panel-usuario-grupo">
+            <span className="panel-usuario-rotulo">Preferencias</span>
+            <button type="button" className="panel-usuario-item" role="switch" aria-checked={oscuro} onClick={cambiarTema}>
+              <span className="panel-usuario-icono">
+                <Icono nombre={oscuro ? "dark_mode" : "light_mode"} />
+              </span>
+              <span className="panel-usuario-texto">
+                Modo oscuro
+                <small>{oscuro ? "Activado" : "Desactivado"}</small>
+              </span>
+              <span className="interruptor" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="panel-usuario-pie">
+            <button type="button" className="panel-usuario-salir" onClick={cerrarSesion}>
+              <Icono nombre="logout" /> Cerrar sesión
+            </button>
+          </div>
         </div>
       )}
     </div>
