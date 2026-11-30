@@ -539,3 +539,16 @@ body .btn-limpiar-filtros .material-symbols-outlined {
     display: none;
   }
 }
+
+/* Logo de la barra: la versión para fondo claro, o la de fondo oscuro con el tema oscuro */
+.logo-topbar.logo-tema-oscuro,
+[data-tema="oscuro"] .logo-topbar.logo-tema-claro {
+  display: none;
+}
+
+/* En escritorio el logo de la barra no se muestra (está en el menú lateral) */
+@media (max-width: 1023px) {
+  [data-tema="oscuro"] .logo-topbar.logo-tema-oscuro {
+    display: inline-block;
+  }
+}

@@ -255,7 +255,9 @@ export default function Layout() {
               <Icono nombre="menu" />
             </button>
             <Link to="/">
-              <img src="/img/logo.png" alt="Los Cardones" className="logo-topbar" />
+              {/* Barra blanca: logo con "Salta" en gris. En el tema oscuro, el de "Salta" en blanco */}
+              <img src="/img/logo-claro.png" alt="Los Cardones" className="logo-topbar logo-tema-claro" />
+              <img src="/img/logo.png" alt="" className="logo-topbar logo-tema-oscuro" />
             </Link>
             <SeccionEncabezado />
           </div>
