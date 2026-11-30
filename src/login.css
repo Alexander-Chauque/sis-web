@@ -381,3 +381,269 @@
   border-color: #F5A623;
   color: #F5A623;
 }
+
+/* =====================================================================
+   LOGIN RENOVADO: foto de la peña en tonos café a la izquierda y panel
+   blanco con el formulario a la derecha, como el resto del sistema
+   ===================================================================== */
+.vista-login.login-nuevo {
+  background-color: #ffffff;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+.login-nuevo .login-pantalla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- Izquierda: foto ---------- */
+.login-nuevo .login-foto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 36px;
+  padding: 48px 6vw 72px;
+  overflow: hidden;
+  border-right: 4px solid #f5a623;
+  background-image:
+    linear-gradient(160deg, rgba(58, 42, 30, 0.88) 0%, rgba(42, 30, 21, 0.72) 55%, rgba(20, 16, 12, 0.85) 100%),
+    url("/img/fondo-local.jpeg");
+  background-position: center;
+  background-size: cover;
+  color: #ffffff;
+}
+
+.login-nuevo .login-marca {
+  flex: none;
+}
+
+.login-nuevo .logo-marca {
+  max-width: 400px;
+}
+
+.login-nuevo .login-rasgos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  list-style: none;
+  animation: entrar-izquierda 0.7s ease 0.2s backwards;
+}
+
+.login-nuevo .login-rasgos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  color: #f3e6d6;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.login-nuevo .login-rasgos .material-symbols-outlined {
+  color: #ffc861;
+  font-size: 19px;
+}
+
+.login-nuevo .login-direccion {
+  left: 28px;
+  bottom: 22px;
+}
+
+/* ---------- Derecha: panel blanco ---------- */
+.login-nuevo .login-lado {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 32px 24px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 166, 35, 0.1) 0%, rgba(245, 166, 35, 0) 40%),
+    #ffffff;
+}
+
+.login-nuevo .login-caja {
+  width: 100%;
+  max-width: 400px;
+  margin: auto 0;
+  animation: entrar-abajo 0.6s ease 0.1s backwards;
+}
+
+.login-nuevo .login-logo-claro {
+  display: block;
+  width: 190px;
+  margin-bottom: 28px;
+}
+
+.login-nuevo .login-acceso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 5px 12px 5px 9px;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: #b45309;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.login-nuevo .login-acceso .material-symbols-outlined {
+  color: #e67e00;
+  font-size: 17px;
+}
+
+.login-nuevo .form-contenido {
+  padding: 0;
+}
+
+.login-nuevo h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #1f2937;
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.login-nuevo .login-mano.material-symbols-outlined {
+  color: #f5a623;
+  font-size: 1em;
+  transform-origin: 70% 80%;
+  animation: saludar-login 2.4s ease-in-out 0.6s 2;
+}
+
+@keyframes saludar-login {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-8deg); }
+}
+
+.login-nuevo .subtitulo {
+  margin: 8px 0 26px;
+  color: #6b7280;
+  font-size: 15px;
+}
+
+.login-nuevo .grupo-campo {
+  margin-bottom: 18px;
+}
+
+.login-nuevo .grupo-campo label {
+  color: #374151;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.login-nuevo .input-con-icono {
+  height: 48px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-nuevo .input-con-icono:focus-within {
+  border-color: #f5a623;
+  box-shadow: 0 0 0 4px rgba(245, 166, 35, 0.2);
+}
+
+.login-nuevo .input-con-icono input {
+  font-size: 15px;
+}
+
+.login-nuevo .opciones-extra {
+  margin: 4px 0 22px;
+}
+
+.login-nuevo .olvide {
+  color: #e67e00;
+  font-weight: 600;
+}
+
+.login-nuevo .btn-login {
+  height: 50px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5a623 0%, #e67e00 100%);
+  box-shadow: 0 8px 20px rgba(230, 126, 0, 0.3);
+  color: #ffffff;
+  font-size: 16px;
+  letter-spacing: 0.3px;
+}
+
+.login-nuevo .btn-login:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(230, 126, 0, 0.36);
+}
+
+.login-nuevo .ayuda-admin {
+  margin-top: 22px;
+  border: 1px solid #eef0f3;
+  border-radius: 12px;
+  background: #f9fafb;
+}
+
+.login-nuevo .ayuda-admin .material-symbols-outlined {
+  color: #e67e00;
+}
+
+.login-nuevo .login-pie {
+  margin-top: 24px;
+  color: #9ca3af;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- Tablet y celular: queda solo el panel, con la foto arriba como franja ---------- */
+@media (max-width: 900px) {
+  .login-nuevo .login-pantalla {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-nuevo .login-foto {
+    gap: 0;
+    min-height: 0;
+    padding: 28px 20px;
+    border-right: none;
+    border-bottom: 4px solid #f5a623;
+  }
+
+  .login-nuevo .logo-marca {
+    max-width: 220px;
+  }
+
+  .login-nuevo .marca-frase,
+  .login-nuevo .login-rasgos,
+  .login-nuevo .login-direccion {
+    display: none;
+  }
+
+  .login-nuevo .login-logo-claro {
+    display: none;
+  }
+
+  .login-nuevo .login-lado {
+    justify-content: flex-start;
+    padding: 28px 20px 20px;
+  }
+
+  .login-nuevo h1 {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-nuevo .login-mano.material-symbols-outlined,
+  .login-nuevo .login-rasgos,
+  .login-nuevo .login-caja {
+    animation: none;
+  }
+}
