@@ -379,3 +379,157 @@ body .btn-limpiar-filtros .material-symbols-outlined {
     margin-left: 0;
   }
 }
+
+/* ===== Encabezado y menú en borravino salteño (como el poncho), con detalles naranja ===== */
+:root {
+  --borravino: #7a1f2b;
+  --borravino-oscuro: #5e1520;
+  --menu-fondo: linear-gradient(180deg, #7a1f2b 0%, #5e1520 100%);
+  --menu-texto: #f3dfe2;
+  --menu-hover: rgba(255, 255, 255, 0.09);
+  --menu-activo-fondo: rgba(245, 166, 35, 0.2);
+  --menu-activo-texto: #ffc861;
+  --menu-etiqueta: #d9a5ad;
+  --topbar-fondo: #7a1f2b;
+  --topbar-texto: #ffffff;
+  --topbar-boton: rgba(255, 255, 255, 0.1);
+  --topbar-boton-hover: rgba(255, 255, 255, 0.18);
+}
+
+[data-tema="oscuro"] {
+  --menu-fondo: linear-gradient(180deg, #4a1119 0%, #330b11 100%);
+  --topbar-fondo: #4a1119;
+  --topbar-texto: #f5e9eb;
+  --topbar-boton: rgba(255, 255, 255, 0.08);
+  --topbar-boton-hover: rgba(255, 255, 255, 0.15);
+}
+
+/* El fondo del menú puede ser degradado: se pinta como imagen */
+.sidebar {
+  background: var(--menu-fondo);
+}
+
+/* Barra superior: borravino con un hilo naranja abajo, como la guarda del poncho */
+.topbar {
+  background: var(--topbar-fondo);
+  border-bottom: 3px solid var(--acento, #f5a623);
+  box-shadow: 0 2px 10px rgba(74, 17, 25, 0.25);
+  gap: 16px;
+}
+
+.topbar-left {
+  min-width: 0;
+  gap: 14px;
+}
+
+/* Sección actual: ícono + "Grupo / Pantalla", separado del logo por una línea */
+.topbar-seccion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--topbar-texto);
+}
+
+.topbar-seccion-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(245, 166, 35, 0.22);
+  color: #ffc861;
+}
+
+.topbar-seccion-icono .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.topbar-seccion div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.topbar-seccion small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.topbar-seccion strong {
+  overflow: hidden;
+  font-size: 0.98rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Fecha del día, a la izquierda de la campana */
+.topbar-fecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--topbar-boton);
+  color: var(--topbar-texto);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.topbar-fecha::first-letter {
+  text-transform: uppercase;
+}
+
+.topbar-fecha .material-symbols-outlined {
+  font-size: 17px;
+  color: #ffc861;
+}
+
+/* Usuario: nombre arriba y cargo abajo */
+.user-datos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.user-nombre {
+  color: var(--topbar-texto);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.user-datos .user-cargo {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+/* La campana y su contador, con borde del color de la barra */
+.topbar .badge-notificaciones,
+.topbar .campana-contador {
+  border-color: var(--topbar-fondo);
+}
+
+@media (max-width: 991px) {
+  .topbar-fecha {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar-seccion,
+  .user-datos {
+    display: none;
+  }
+}

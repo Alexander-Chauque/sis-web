@@ -1,18 +1,57 @@
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { Campana } from "./Campana";
 import { Cargando } from "./Cargando";
 import { Icono } from "./Icono";
 import { ProveedorMensajes } from "./Mensajes";
-import { MENU } from "./menu";
+import { MENU, ubicar } from "./menu";
 
 const ANIO = new Date().getFullYear();
 
 function iniciales(nombre = "") {
   const partes = nombre.trim().split(/\s+/).filter(Boolean);
   return ((partes[0]?.[0] || "") + (partes[1]?.[0] || "")).toUpperCase() || "?";
+}
+
+// Dónde está parado el usuario, para el encabezado: "Ventas › Comandas"
+function seccionActual(ruta) {
+  if (ruta === "/") return { icono: "home", grupo: "Panel", nombre: "Inicio" };
+  if (ruta.startsWith("/cuenta")) return { icono: "person", grupo: "Cuenta", nombre: "Mi cuenta" };
+  const { grupo, opcion } = ubicar(ruta);
+  return {
+    icono: opcion?.icono || grupo.icono,
+    grupo: grupo.seccion || grupo.titulo,
+    nombre: opcion?.texto || grupo.titulo,
+  };
+}
+
+const FECHA_LARGA = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" });
+
+// La fecha se toma al abrir el sistema
+function FechaHoy() {
+  const [hoy] = useState(() => FECHA_LARGA.format(new Date()));
+  return (
+    <span className="topbar-fecha">
+      <Icono nombre="calendar_today" /> {hoy}
+    </span>
+  );
+}
+
+function SeccionEncabezado() {
+  const { icono, grupo, nombre } = seccionActual(useLocation().pathname);
+  return (
+    <div className="topbar-seccion" aria-live="polite">
+      <span className="topbar-seccion-icono">
+        <Icono nombre={icono} />
+      </span>
+      <div>
+        {grupo !== nombre && <small>{grupo}</small>}
+        <strong>{nombre}</strong>
+      </div>
+    </div>
+  );
 }
 
 function leerTema() {
@@ -147,7 +186,10 @@ function MenuUsuario({ usuario, cerrarSesion }) {
         onClick={() => setAbierto(!abierto)}
       >
         <span className="user-avatar">{iniciales(usuario?.nombre)}</span>
-        <span className="user-cargo">{usuario?.cargo || "Usuario"}</span>
+        <span className="user-datos">
+          <span className="user-nombre">{usuario?.nombre || usuario?.usuario}</span>
+          <span className="user-cargo">{usuario?.cargo || "Usuario"}</span>
+        </span>
         <Icono nombre="expand_more" className="dropdown-arrow" />
       </button>
       {abierto && (
@@ -215,8 +257,10 @@ export default function Layout() {
             <Link to="/">
               <img src="/img/logo.png" alt="Los Cardones" className="logo-topbar" />
             </Link>
+            <SeccionEncabezado />
           </div>
           <div className="navbar-user">
+            <FechaHoy />
             <Campana />
             <MenuUsuario usuario={usuario} cerrarSesion={cerrarSesion} />
           </div>
