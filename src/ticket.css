@@ -308,3 +308,27 @@
 .vista-comprobante {
   min-height: 100vh;
 }
+
+/* Leyenda legal: el comprobante y el ticket no son factura */
+.vista-comprobante .comp-no-valido {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1.5px solid #3D3D3D;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1F1A10;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.vista-ticket .ticket-no-valido {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1F1A10;
+  text-transform: uppercase;
+}

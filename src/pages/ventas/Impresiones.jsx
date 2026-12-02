@@ -183,8 +183,9 @@ export function Comprobante() {
           <p className="comp-gracias">¡Gracias por su visita!</p>
           <p className="comp-suave">Tradición, música y gastronomía del norte argentino</p>
           <p className="comp-legal">
-            Emitido por {usuario?.usuario} el {fecha(ahora)} {hora(ahora)} · Documento no válido como factura
+            Emitido por {usuario?.usuario} el {fecha(ahora)} {hora(ahora)}
           </p>
+          <p className="comp-no-valido">Documento no válido como factura</p>
         </footer>
       </main>
 
@@ -341,6 +342,7 @@ export function Tickets() {
 
               <footer className="ticket-pie">
                 {t.productos.length} producto{t.productos.length === 1 ? "" : "s"} · impreso el {diaHora(ahora)}
+                <span className="ticket-no-valido">No válido como factura</span>
               </footer>
             </section>
 
