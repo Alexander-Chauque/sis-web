@@ -3050,3 +3050,9 @@ body:has(.cuenta-pagina) .footer {
 .pagos-comanda strong {
   font-variant-numeric: tabular-nums;
 }
+
+/* Número de paso (1 Mesa, 2 Datos, 3 Productos): blanco en el tema claro */
+:root:not([data-tema="oscuro"]) .paso-numero,
+:root:not([data-tema="oscuro"]) .vista-caja .paso-numero {
+  color: #ffffff;
+}
