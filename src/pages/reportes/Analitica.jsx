@@ -1,6 +1,4 @@
-// Analítica (Parcial Nº 2, módulo M1) como pestaña de Reportes.
-// Los gráficos los arma Django con pandas, numpy y matplotlib (GET /api/reportes/analitica/)
-// y llegan como PNG en base64; acá se muestran con sus filtros y el resumen.
+// Pestaña de analítica: muestra los gráficos que arma el servidor
 import { useEffect, useState } from "react";
 
 import { Icono } from "../../components/Icono";
@@ -8,7 +6,7 @@ import { Notificar } from "../../components/Mensajes";
 import { api, mensajeDeError } from "../../services/api";
 import { fechaISO } from "../../utils/formato";
 
-// Armar los gráficos tarda unos segundos: más tiempo que el resto de los pedidos
+// Los gráficos tardan más en generarse
 const ESPERA = 60000;
 
 const haceUnAnio = () => {
@@ -18,13 +16,13 @@ const haceUnAnio = () => {
 };
 
 const entero = (n) => Number(n || 0).toLocaleString("es-AR");
-// Montos redondeados ("$ 13.841.900"): con centavos no entran en la tarjeta
+// Montos sin centavos para que entren en la tarjeta
 const pesos = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString("es-AR")}`;
 
 export default function Analitica() {
   const [borrador, setBorrador] = useState({ fecha_desde: haceUnAnio(), fecha_hasta: fechaISO(), mozo: "", objetivo: "" });
   const [filtros, setFiltros] = useState(borrador);
-  // "pedido" dice a qué filtros corresponde lo que hay en pantalla: si no son los actuales, se está cargando
+  // Sirve para saber si los gráficos son de los filtros actuales
   const clave = JSON.stringify(filtros);
   const [respuesta, setRespuesta] = useState({ datos: null, pedido: null });
   const [error, setError] = useState("");
@@ -59,7 +57,7 @@ export default function Analitica() {
   };
 
   const resumen = datos?.resumen;
-  // El último es el tablero ejecutivo: va a lo ancho; los otros cuatro, en grilla
+  // El último gráfico va a lo ancho y los otros en grilla
   const graficos = datos?.graficos || [];
   const tablero = graficos[graficos.length - 1];
   const resto = graficos.slice(0, -1);

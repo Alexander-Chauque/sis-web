@@ -1,4 +1,4 @@
-// Log de auditoría.
+// Auditoría
 import { useState } from "react";
 
 import { Cargando } from "../../components/Cargando";
@@ -16,7 +16,7 @@ const COLORES = { CREAR: "text-bg-success", MODIFICAR: "text-bg-warning", ANULAR
 const FILTROS_VACIOS = { tabla: "", accion: "", usuario: "", detalle: "", fecha_desde: "", fecha_hasta: "" };
 
 export default function Auditoria() {
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState({ ...FILTROS_VACIOS, pagina: 1, por_pagina: 10 });
   const consulta = Object.fromEntries(Object.entries(filtros).filter(([, v]) => v));
@@ -25,12 +25,12 @@ export default function Auditoria() {
   const [error, setError] = useState("");
   const [exportando, setExportando] = useState(false);
   const [generandoPDF, setGenerandoPDF] = useState(false);
-  // El PDF se muestra antes de descargarlo
+  // PDF para la vista previa
   const [pdf, setPdf] = useState(null);
 
   const datos = logs.datos;
 
-  // Pide todas las filas con los filtros actuales, no solo la página visible
+  // Pide todas las filas con los filtros, no solo la página
   const exportar = async () => {
     setError("");
     setExportando(true);
@@ -49,7 +49,7 @@ export default function Auditoria() {
     }
   };
 
-  // El PDF lo arma Django con el diseño del comprobante, con los mismos filtros que la tabla
+  // Pide el PDF con los mismos filtros de la tabla
   const exportarPDF = async () => {
     setError("");
     setGenerandoPDF(true);

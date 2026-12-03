@@ -1,5 +1,4 @@
-// Ventas, igual a la de Django (VENTAS/listar_ventas.html): cada cobro de una comanda,
-// cuánto, con qué método y en qué caja quedó, y el total por método de pago.
+// Ventas: cada cobro con su monto, método de pago y caja, y el total por método
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -13,7 +12,7 @@ import { useCarga } from "../../hooks/useCarga";
 import { fechaISO } from "../../utils/formato";
 
 const VACIO = { buscar: "", desde: "", hasta: "" };
-// Como el "floatformat:2" de Django: $27000,00
+// Monto con dos decimales, por ejemplo $27000,00
 const monto = (valor) => `$${Number(valor || 0).toFixed(2).replace(".", ",")}`;
 const fechaHora = (valor) => {
   const f = new Date(valor);

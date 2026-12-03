@@ -1,4 +1,4 @@
-// Protege una pantalla: exige iniciar sesión y, si se indica, un permiso.
+// Pide iniciar sesión y, si hace falta, un permiso
 import { Navigate, Outlet } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";

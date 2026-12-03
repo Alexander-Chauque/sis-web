@@ -1,6 +1,4 @@
-// Pantallas de la cuenta: Mi perfil (MiPerfil.jsx), Cambiar contraseña y Mis permisos.
-// Las tres comparten la cabecera café con el usuario y las pestañas para pasar de una a otra,
-// con el mismo estilo que el menú de usuario.
+// Pantallas de la cuenta: cambiar contraseña y mis permisos
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -21,7 +19,7 @@ const PESTANIAS = [
   { a: "/cuenta/permisos", icono: "verified_user", texto: "Mis permisos" },
 ];
 
-// Cabecera café con avatar, nombre, usuario y cargo; "extra" agrega datos (ej. desde cuándo trabaja)
+// Cabecera con los datos del usuario y las pestañas
 export function CabeceraCuenta({ nombre, usuario, cargo, extra }) {
   return (
     <>
@@ -56,7 +54,7 @@ function CabeceraDelUsuario() {
   return <CabeceraCuenta nombre={usuario?.nombre} usuario={usuario?.usuario} cargo={usuario?.cargo} />;
 }
 
-// Campo de contraseña con el ojito para mostrarla
+// Campo de contraseña con botón para mostrarla
 function CampoClave({ id, etiqueta, valor, onCambiar, autoComplete, autoFocus, ayuda }) {
   const [visible, setVisible] = useState(false);
   return (
@@ -82,7 +80,7 @@ function CampoClave({ id, etiqueta, valor, onCambiar, autoComplete, autoFocus, a
   );
 }
 
-// Las mismas reglas que valida Django al guardar (empleados/forms.py, validar_clave_segura)
+// Reglas de la contraseña (las mismas que revisa el servidor)
 const REGLAS = [
   { texto: "Al menos 8 caracteres", cumple: (c) => c.length >= 8 },
   { texto: "Una letra mayúscula", cumple: (c) => /[A-ZÁÉÍÓÚÑ]/.test(c) },
@@ -90,7 +88,7 @@ const REGLAS = [
   { texto: "Un carácter especial (ej. ! @ # $)", cumple: (c) => /[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9]/.test(c) },
 ];
 
-// Barrita de seguridad: cuántas reglas cumple la contraseña nueva
+// Nivel de seguridad según cuántas reglas cumple
 const NIVELES = ["Muy débil", "Débil", "Regular", "Buena", "Segura"];
 
 export function CambiarContrasena() {
@@ -191,7 +189,7 @@ export function CambiarContrasena() {
           </form>
         </section>
 
-        {/* Lo que tiene que tener: se va tildando mientras se escribe */}
+        {/* Lista de requisitos */}
         <aside className="cuenta-panel cuenta-requisitos" aria-labelledby="titulo-requisitos">
           <h2 id="titulo-requisitos">
             <Icono nombre="checklist" /> La nueva contraseña debe tener
@@ -216,7 +214,7 @@ export function CambiarContrasena() {
   );
 }
 
-// Los mismos módulos e íconos que "Mis permisos" de Django, más los de finanzas
+// Módulos y acciones para mostrar los permisos
 const MODULOS = [
   ["platos", "Platos", "restaurant"],
   ["bebidas", "Bebidas", "local_bar"],
@@ -254,7 +252,6 @@ export function MisPermisos() {
     <div className="vista-cuenta">
       <CabeceraDelUsuario />
 
-      {/* Resumen del cargo */}
       <section className="permisos-resumen" aria-label="Resumen de permisos">
         <div className="permisos-resumen-cargo">
           <span className="cuenta-panel-icono">
@@ -287,7 +284,7 @@ export function MisPermisos() {
         </div>
       </section>
 
-      {/* Un cuadrito por módulo con sus cuatro acciones */}
+      {/* Una tarjeta por módulo */}
       <ul className="permisos-grilla">
         {modulos.map((m) => {
           const alguno = m.acciones.some((a) => a.si);

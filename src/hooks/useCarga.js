@@ -3,10 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import { api, mensajeDeError } from "../services/api";
 
 export function useCarga(ruta, parametros) {
-  // Como texto, para que un objeto nuevo con los mismos valores no repita el pedido
+  // Se pasa a texto para comparar los parámetros
   const clave = JSON.stringify(parametros || {});
   const [version, setVersion] = useState(0);
-  // "pedido" identifica a qué pedido corresponde lo guardado: si no es el actual, se está cargando
+  // Sirve para saber si los datos son del pedido actual
   const pedido = `${ruta}|${clave}|${version}`;
   const [estado, setEstado] = useState({ datos: null, error: "", pedido: null });
 
@@ -25,7 +25,7 @@ export function useCarga(ruta, parametros) {
   }, [ruta, clave, pedido]);
 
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
-  // Permite actualizar la lista en pantalla sin volver a pedirla
+  // Para cambiar los datos sin volver a pedirlos
   const setDatos = useCallback(
     (cambio) =>
       setEstado((anterior) => ({

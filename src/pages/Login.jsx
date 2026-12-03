@@ -1,5 +1,4 @@
-// Inicio de sesión, igual al de Django (templates/login.html y static/css/login.css):
-// la marca sobre la foto de la peña a la izquierda y la tarjeta con el formulario a la derecha.
+// Pantalla de inicio de sesión
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 
@@ -55,7 +54,7 @@ export default function Login() {
   const [identificador, setIdentificador] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [recordar, setRecordar] = useState(false);
-  // Con una contraseña temporal, primero hay que elegir una nueva
+  // Si la contraseña es temporal, hay que cambiarla primero
   const [debeCambiar, setDebeCambiar] = useState(false);
   const [nueva, setNueva] = useState("");
   const [confirmar, setConfirmar] = useState("");
@@ -100,7 +99,7 @@ export default function Login() {
   return (
     <div className="vista-login login-nuevo">
       <div className="login-pantalla">
-        {/* Izquierda: la foto de la peña en tonos café, con el logo */}
+        {/* Lado izquierdo: foto y logo */}
         <aside className="login-foto">
           <div className="login-marca">
             <img src="/img/logo.png" alt="Los Cardones" className="logo-marca" />
@@ -113,7 +112,7 @@ export default function Login() {
           </p>
         </aside>
 
-        {/* Derecha: panel blanco con el formulario */}
+        {/* Lado derecho: formulario */}
         <main className="login-lado">
           <div className="login-caja">
             <img src="/img/logo-claro.png" alt="Los Cardones" className="login-logo-claro" />
@@ -157,7 +156,7 @@ export default function Login() {
                 <form onSubmit={enviar}>
                   <AlertaLogin texto={error} onCerrar={() => setError("")} />
 
-                  {/* Campo: correo o usuario */}
+                  {/* Correo o usuario */}
                   <div className="grupo-campo">
                     <label htmlFor="identificador">Correo electrónico</label>
                     <div className="input-con-icono">
@@ -183,7 +182,7 @@ export default function Login() {
                       <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
                       <span>Recordar sesión</span>
                     </label>
-                    {/* La recuperación por correo la hace Django: el enlace del correo abre sus páginas */}
+                    {/* La recuperación de contraseña se hace en Django */}
                     <a href={`${URL_BASE}/password-reset/`} className="olvide">
                       ¿Olvidaste tu contraseña?
                     </a>

@@ -1,4 +1,4 @@
-// Configuración de las pantallas de catálogo simple
+// Configuración de los catálogos simples
 export const CATALOGOS = {
   categoriasPlato: {
     titulo: "Categorías de Platos",

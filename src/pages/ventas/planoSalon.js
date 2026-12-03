@@ -1,7 +1,6 @@
-// Plano del local de Los Cardones (el mismo de la versión Django, ventas/plano_salon.py).
-// Las posiciones están en el dibujo original y se pasan a porcentajes del lienzo.
+// Plano del local: posiciones de las mesas y de cada parte
 
-// Parte del plano que se dibuja (x, y, ancho, alto)
+// Parte del dibujo que se muestra
 const LIENZO = { x: 190, y: 140, ancho: 1810, alto: 425 };
 const MESA_LADO = 54;
 const PILAR_DIAMETRO = 36;

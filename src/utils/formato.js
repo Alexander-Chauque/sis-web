@@ -13,7 +13,6 @@ export const dinero = (valor) =>
 
 const aFecha = (valor) => {
   if (!valor) return null;
-  // Una fecha sola se toma como día local
   if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
     const [anio, mes, dia] = valor.split("-").map(Number);
     return new Date(anio, mes - 1, dia);
@@ -32,7 +31,7 @@ export const fechaHora = (valor) => {
   })}`;
 };
 
-// Fecha local en formato AAAA-MM-DD, el que usan los campos de tipo fecha
+// Fecha de hoy con formato AAAA-MM-DD
 export const fechaISO = (f = new Date()) =>
   `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
 
@@ -41,7 +40,7 @@ export const primeroDelMes = () => {
   return fechaISO(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
 };
 
-// Acepta la coma decimal que suele usarse en Argentina. Devuelve el texto listo para enviar.
+// Acepta coma o punto como decimal
 export const textoMonto = (texto) => String(texto ?? "").trim().replace(",", ".");
 
 export const montoValido = (texto, { permitirCero = false } = {}) => {
@@ -73,14 +72,13 @@ export const ESTADOS_COMANDA = {
   anulado: { nombre: "Anulado", color: "text-bg-danger" },
 };
 
-// La regla de contraseñas
+// Texto con las reglas de la contraseña
 export const AYUDA_CLAVE = "Al menos 8 caracteres, con una mayúscula, un número y un carácter especial.";
 
-// Cantidades para el selector "Mostrar N registros" de los listados
+// Opciones de "Mostrar N registros"
 export const OPCIONES_POR_PAGINA = [10, 25, 50, 100];
 
-// Platos, bebidas e ingredientes: se eliminan recién 2 meses después de marcarlos no disponibles.
-// Devuelve el motivo por el que todavía no se puede eliminar, o "" si ya se puede.
+// Dice por qué todavía no se puede eliminar (pasan 2 meses desde que se desactiva)
 export function motivoParaNoEliminar(producto, nombre, activo, femenino = false) {
   if (activo) {
     return `No se puede eliminar "${nombre}": primero marcal${femenino ? "a" : "o"} como no disponible. Se podrá eliminar 2 meses después.`;
@@ -94,7 +92,7 @@ export function motivoParaNoEliminar(producto, nombre, activo, femenino = false)
   return "";
 }
 
-// Ventana de confirmación para anular una comanda (lista y detalle), con los textos de Django
+// Textos para confirmar la anulación de una comanda
 export const opcionesAnularComanda = (comanda) => ({
   titulo: "¿Anular la comanda?",
   subtitulo: "La comanda quedará anulada y la mesa se liberará.",

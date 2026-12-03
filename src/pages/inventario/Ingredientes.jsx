@@ -18,7 +18,7 @@ import { fecha, motivoParaNoEliminar, normalizar } from "../../utils/formato";
 // Ejemplo: 1500 -> $1.500,00
 const formatearCosto = (valor) => `$${Number(valor).toLocaleString("es-AR", { minimumFractionDigits: 2 })}`;
 
-// Las mismas unidades que el modelo Ingrediente de Django
+// Unidades de medida
 const UNIDADES = [
   { valor: "kg", texto: "Kilogramo (kg)" },
   { valor: "g", texto: "Gramos (g)" },
@@ -36,7 +36,7 @@ export default function Ingredientes() {
   const { puede } = useAuth();
   const confirmar = useConfirmar();
   const ingredientes = useCarga("/ingredientes/");
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [detalle, setDetalle] = useState(null);
@@ -77,7 +77,7 @@ export default function Ingredientes() {
       const { data } = await api.post(`/ingredientes/${ingrediente.id_ingrediente}/estado/`, {
         motivo: respuesta.motivo,
       });
-      // Reemplaza solo el ingrediente que cambió, sin volver a pedir toda la lista
+      // Actualiza solo el ingrediente que cambió
       ingredientes.setDatos((l) => l.map((item) => (item.id_ingrediente === data.id_ingrediente ? data : item)));
     } catch (e) {
       setError(mensajeDeError(e));

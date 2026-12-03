@@ -19,7 +19,7 @@ const FILTROS_VACIOS = { buscar: "", tipo: "", fecha_desde: "", fecha_hasta: "" 
 export default function Asistencias() {
   const { puede } = useAuth();
   const confirmar = useConfirmar();
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState({ ...FILTROS_VACIOS, pagina: 1, por_pagina: 10 });
   const consulta = Object.fromEntries(Object.entries(filtros).filter(([, v]) => v));
@@ -58,7 +58,7 @@ export default function Asistencias() {
   };
 
   const anular = async (a) => {
-    // Textos del modal "¿Anular Asistencia?"
+    // Textos para confirmar la anulación
     const respuesta = await confirmar({
       titulo: "¿Anular asistencia?",
       subtitulo: "El registro de presentismo se quitará del historial del día.",
@@ -259,7 +259,7 @@ export function TiposAsistencia() {
   };
 
   const eliminar = async (tipo) => {
-    // Textos del modal "¿Eliminar Turno?"
+    // Textos para confirmar la eliminación
     const respuesta = await confirmar({
       titulo: "¿Eliminar turno?",
       subtitulo: "El turno dejará de estar disponible para registrar asistencias.",

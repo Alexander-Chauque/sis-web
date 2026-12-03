@@ -1,11 +1,10 @@
-// Vista previa de un PDF (reportes y auditoría): se muestra antes de descargarlo,
-// con Imprimir, Descargar y Cerrar. El PDF llega de Django como archivo (blob).
+// Vista previa de un PDF, con botones para imprimir, descargar y cerrar
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { Icono } from "./Icono";
 
-// pdf: { url (URL.createObjectURL del blob), nombre (del archivo al descargar), titulo }
+// pdf tiene url, nombre y titulo
 export function VistaPDF({ pdf, onCerrar }) {
   const marco = useRef(null);
   const ventana = useRef(null);
@@ -25,7 +24,7 @@ export function VistaPDF({ pdf, onCerrar }) {
     };
   }, []);
 
-  // Al cerrar se libera el archivo de la memoria del navegador
+  // Al cerrar se libera el archivo
   useEffect(() => () => URL.revokeObjectURL(pdf.url), [pdf.url]);
 
   const imprimir = () => {
@@ -33,7 +32,7 @@ export function VistaPDF({ pdf, onCerrar }) {
       marco.current.contentWindow.focus();
       marco.current.contentWindow.print();
     } catch {
-      // Si el navegador no deja imprimir desde el marco, se abre en otra pestaña
+      // Si no se puede imprimir desde acá, se abre en otra pestaña
       window.open(pdf.url, "_blank", "noopener");
     }
   };
@@ -93,7 +92,7 @@ export function VistaPDF({ pdf, onCerrar }) {
   );
 }
 
-// Lee el error de Django cuando se pidió un archivo: con responseType "blob" llega como archivo
+// Lee el mensaje de error cuando se pidió un archivo
 export async function errorDeArchivo(error) {
   const datos = error.response?.data;
   if (datos instanceof Blob) {

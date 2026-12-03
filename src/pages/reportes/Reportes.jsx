@@ -21,20 +21,19 @@ const PESTANIAS = [
   { clave: "categorias", nombre: "Categorías", icono: "category" },
   { clave: "metodos", nombre: "Pagos", icono: "payments" },
 ];
-// "Mozos" ya no va: lo cubre el consolidado "Personal", que muestra eso y más
-// Parcial Nº 2, módulo M1: los gráficos de pandas y matplotlib, después de los consolidados
+// Pestañas de consolidados y analítica
 const ANALITICA = { clave: "analitica", nombre: "Analítica", icono: "insights" };
 
-// Fecha del gráfico "07/11"
+// Fecha corta para el gráfico, por ejemplo 07/11
 const diaYMes = (texto) => {
   const [, mes, dia] = String(texto).slice(0, 10).split("-");
   return `${dia}/${mes}`;
 };
 
-// Montos como en Django: "$235000", sin decimales
+// Monto sin decimales
 const pesos = (valor) => `$${Math.round(Number(valor) || 0)}`;
 
-// Gráfico de Chart.js. Toma los colores del tema (claro u oscuro) al dibujarse.
+// Gráfico con Chart.js, con los colores del tema
 function Grafico({ tipo, etiquetas, valores, alto = 350, opciones = {}, serie }) {
   const lienzo = useRef(null);
   useEffect(() => {
@@ -123,7 +122,7 @@ function TablaTop({ icono, titulo, columnas, filas, vacio = "Sin ventas", classN
   );
 }
 
-// Barras horizontales para el Top 5: el nombre del producto se lee mejor a la izquierda
+// Barras horizontales para que se lean los nombres
 const OPCIONES_TOP = {
   indexAxis: "y",
   scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
@@ -133,10 +132,10 @@ const OPCIONES_TOP = {
 export default function Reportes() {
   const [borrador, setBorrador] = useState({ fecha_desde: primeroDelMes(), fecha_hasta: fechaISO() });
   const [rango, setRango] = useState(borrador);
-  // ?tab=rentabilidad abre directamente esa pestaña (el menú viejo de Consolidados llega así)
+  // Con ?tab= se abre directamente esa pestaña
   const [parametros] = useSearchParams();
   const [pestania, setPestania] = useState(parametros.get("tab") || "ventas");
-  // Parcial Nº 2: los reportes consolidados son pestañas más, solo los que el perfil puede ver
+  // Solo los consolidados que el usuario puede ver
   const consolidados = useCarga("/reportes/consolidados/").datos || [];
   const esConsolidado = consolidados.some((c) => c.clave === pestania);
   const esAnalitica = pestania === ANALITICA.clave;
@@ -146,7 +145,7 @@ export default function Reportes() {
   const area = useRef(null);
   const r = reporte.datos;
 
-  // Igual que el botón "Imagen": una foto del área del reporte (html2canvas)
+  // Descarga una imagen del reporte
   const descargarImagen = async () => {
     setExportando(true);
     try {
@@ -163,9 +162,9 @@ export default function Reportes() {
     }
   };
 
-  // Ventas: el PDF lo arma Django con el diseño del comprobante. Las otras pestañas se imprimen como se ven.
+  // En Ventas el PDF lo arma el servidor; en las otras pestañas se imprime la pantalla
   const [generandoPDF, setGenerandoPDF] = useState(false);
-  // El PDF se muestra antes de descargarlo
+  // PDF para la vista previa
   const [pdf, setPdf] = useState(null);
   const exportarPDF = async () => {
     if (pestania !== "ventas") {
@@ -264,7 +263,7 @@ export default function Reportes() {
               reporte.cargando && <Cargando />
             ) : (
               <div className={reporte.cargando ? "opacity-50" : ""}>
-                {/* Encabezado que solo se ve al imprimir */}
+                {/* Título que solo se ve al imprimir */}
                 <p className="solo-impresion titulo-impresion">
                   Los Cardones · Reporte de {PESTANIAS.find((p) => p.clave === pestania).nombre} · {fecha(r.fecha_desde)} al {fecha(r.fecha_hasta)}
                 </p>

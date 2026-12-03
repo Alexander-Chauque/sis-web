@@ -1,4 +1,4 @@
-// Conexión con la API de Django
+// Conexión con la API
 import axios from "axios";
 
 export const URL_BASE = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8000`;
@@ -6,7 +6,7 @@ const LLAVE_ACCESO = "sis_token_acceso";
 const LLAVE_RENOVACION = "sis_token_renovacion";
 const LLAVE_RECORDAR = "sis_recordar";
 
-// Con "Recordar sesión" los datos quedan en el navegador (localStorage); si no, se borran al cerrarlo
+// Con "Recordar sesión" se guarda en localStorage; si no, en sessionStorage
 function almacen() {
   try {
     return localStorage.getItem(LLAVE_RECORDAR) === "1" ? localStorage : sessionStorage;
@@ -28,29 +28,25 @@ export const tokens = {
         lugar.removeItem(LLAVE_ACCESO);
         lugar.removeItem(LLAVE_RENOVACION);
       } catch {
-        // Sin almacenamiento: no hay nada que borrar
       }
     }
     try {
       localStorage.removeItem(LLAVE_RECORDAR);
     } catch {
-      // Sin almacenamiento
     }
   },
-  // Se llama al iniciar sesión, antes de guardar los datos
   recordar: (si) => {
     try {
       if (si) localStorage.setItem(LLAVE_RECORDAR, "1");
       else localStorage.removeItem(LLAVE_RECORDAR);
     } catch {
-      // Sin almacenamiento: la sesión dura hasta cerrar el navegador
     }
   },
 };
 
 export const api = axios.create({ baseURL: `${URL_BASE}/api`, timeout: 15000 });
 
-// AuthContext indica acá qué hacer cuando la sesión ya no se puede renovar
+// Función que se llama cuando la sesión vence
 let alVencerSesion = () => {};
 export const configurarVencimiento = (funcion) => {
   alVencerSesion = funcion;
@@ -63,7 +59,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Si varios pedidos fallan a la vez, todos esperan la misma renovación
+// Si varios pedidos fallan juntos, esperan la misma renovación
 let renovacionEnCurso = null;
 
 function renovarToken() {
@@ -78,7 +74,7 @@ function renovarToken() {
   return renovacionEnCurso;
 }
 
-// Si el token venció, lo renueva y repite el pedido una sola vez
+// Si el token venció, lo renueva y repite el pedido
 api.interceptors.response.use(
   (respuesta) => respuesta,
   async (error) => {
@@ -104,13 +100,12 @@ api.interceptors.response.use(
   },
 );
 
-// Convierte cualquier error en un mensaje listo para mostrar en pantalla
+// Convierte el error en un mensaje para mostrar
 export function mensajeDeError(error) {
   if (!error.response) return "No se pudo conectar con el servidor.";
   if (error.response.status === 429) {
     return "Demasiados intentos. Esperá un minuto y volvé a probar.";
   }
-  // Django devuelve los errores en un objeto con campos y mensajes, o un campo detail con el mensaje
   const datos = error.response.data;
   if (datos && typeof datos === "object") {
     if (datos.detail) return String(datos.detail);

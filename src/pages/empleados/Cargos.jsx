@@ -60,7 +60,7 @@ function FormularioCargo({ cargo, onCerrar, onGuardado }) {
   );
 }
 
-// Matriz de módulos por acciones
+// Tabla de módulos y acciones
 function AsignarPermisos({ cargo, catalogo, onCerrar, onGuardado }) {
   const { puede } = useAuth();
   const detalle = useCarga(`/cargos/${cargo.id_cargo}/`);
@@ -116,7 +116,7 @@ function AsignarPermisos({ cargo, catalogo, onCerrar, onGuardado }) {
                     const permiso = porClave[`${m.valor}:${a.valor}`];
                     if (!permiso) return <td key={a.valor} className="text-secondary" title="Este permiso no existe todavía">—</td>;
                     const id = permiso.id_tipo_permiso;
-                    // Sin el permiso propio, solo se puede quitar
+                    // Sin el permiso, solo se puede quitar
                     const bloqueado = !catalogo.es_administrador && !actuales.has(id) && !puede(`${m.valor}:${a.valor}`);
                     return (
                       <td key={a.valor}>
@@ -143,7 +143,7 @@ function AsignarPermisos({ cargo, catalogo, onCerrar, onGuardado }) {
 
 const SIN_NIVEL_CARGO = "No podés gestionar un cargo con un nivel de acceso igual o superior al tuyo.";
 
-// Permisos que ya tiene un cargo, solo para mirar
+// Permisos del cargo (solo lectura)
 function VerPermisos({ cargo, catalogo, onCerrar }) {
   const detalle = useCarga(`/cargos/${cargo.id_cargo}/`);
   const nombres = useMemo(() => {

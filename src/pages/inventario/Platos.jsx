@@ -29,7 +29,7 @@ function FormularioPlato({ plato, categorias, ingredientes, onCerrar, onGuardado
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
 
-  // Los que ya usaba el plato se muestran aunque estén inactivos, para poder quitarlos
+  // Los ingredientes que ya tenía el plato se muestran aunque estén inactivos
   const usados = useMemo(() => new Set((plato?.ingredientes || []).map((i) => i.id_ingrediente)), [plato]);
   const opciones = ingredientes.filter(
     (i) =>
@@ -134,10 +134,10 @@ export default function Platos() {
   const puedeEscribir = puede("platos:escribir");
   const puedeEditar = puede("platos:modificar");
   const puedeEliminar = puede("platos:eliminar");
-  // Las opciones del formulario de plato dependen de los permisos, para que no se pueda crear un plato con ingredientes que no se pueden ver
+  // Las opciones dependen de los permisos del usuario
   const categorias = useCarga("/categorias/");
   const ingredientes = useCarga(puedeEscribir || puedeEditar ? "/platos/ingredientes/" : null);
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [formulario, setFormulario] = useState(null); // null, {nuevo: true} o el plato

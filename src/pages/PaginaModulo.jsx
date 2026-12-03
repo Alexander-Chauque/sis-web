@@ -1,5 +1,4 @@
-// Página de entrada de un módulo:
-// una tarjeta con foto por cada sección. Solo se ven las que el usuario puede abrir.
+// Página de un módulo con una tarjeta por sección (solo las que el usuario puede ver)
 import { Link } from "react-router-dom";
 
 import { Encabezado } from "../components/Comunes";

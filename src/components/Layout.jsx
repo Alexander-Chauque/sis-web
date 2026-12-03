@@ -15,7 +15,7 @@ function iniciales(nombre = "") {
   return ((partes[0]?.[0] || "") + (partes[1]?.[0] || "")).toUpperCase() || "?";
 }
 
-// Dónde está parado el usuario, para el encabezado: "Ventas › Comandas"
+// Sección en la que está el usuario, para mostrar en el encabezado
 function seccionActual(ruta) {
   if (ruta === "/") return { icono: "home", grupo: "Panel", nombre: "Inicio" };
   if (ruta.startsWith("/cuenta")) return { icono: "person", grupo: "Cuenta", nombre: "Mi cuenta" };
@@ -29,7 +29,6 @@ function seccionActual(ruta) {
 
 const FECHA_LARGA = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" });
 
-// La fecha se toma al abrir el sistema
 function FechaHoy() {
   const [hoy] = useState(() => FECHA_LARGA.format(new Date()));
   return (
@@ -70,13 +69,12 @@ function aplicarTema(oscuro) {
   try {
     localStorage.setItem("tema", oscuro ? "oscuro" : "claro");
   } catch {
-    // Sin almacenamiento, el tema dura hasta recargar
   }
 }
 
 const ESCRITORIO = "(min-width: 1024px)";
 
-// En escritorio el menú queda siempre a la vista
+// En escritorio el menú siempre se ve
 function useEsEscritorio() {
   return useSyncExternalStore(
     (avisar) => {
@@ -88,7 +86,7 @@ function useEsEscritorio() {
   );
 }
 
-// Opciones agrupadas por sección (Inventario, Salón, Finanzas, Personal, Control)
+// Opciones agrupadas por sección
 function agruparPorSeccion(grupos) {
   const secciones = [];
   grupos.forEach((g) => {
@@ -168,7 +166,7 @@ function MenuUsuario({ usuario, cerrarSesion }) {
     setOscuro(!oscuro);
   };
 
-  // Cada opción: ícono en un cuadradito, el nombre y una línea que explica para qué sirve
+  // Opción con ícono, nombre y una descripción corta
   const opcion = (a, icono, texto, detalle) => (
     <Link to={a} className="panel-usuario-item" onClick={() => setAbierto(false)}>
       <span className="panel-usuario-icono">
@@ -202,7 +200,7 @@ function MenuUsuario({ usuario, cerrarSesion }) {
       </button>
       {abierto && (
         <div className="panel-usuario" id="panel-usuario">
-          {/* Cabecera en café, como el menú lateral: avatar, nombre, usuario y cargo */}
+          {/* Cabecera con el avatar, nombre, usuario y cargo */}
           <div className="panel-usuario-cabecera">
             <span className="user-avatar panel-usuario-avatar">{iniciales(usuario?.nombre)}</span>
             <div>
@@ -243,7 +241,7 @@ function MenuUsuario({ usuario, cerrarSesion }) {
   );
 }
 
-// Pie de página: una sola línea discreta, como en Django
+// Pie de página
 function Pie() {
   return (
     <footer className="footer pie-simple no-imprimir">
@@ -278,7 +276,7 @@ export default function Layout() {
               <Icono nombre="menu" />
             </button>
             <Link to="/">
-              {/* Barra blanca: logo con "Salta" en gris. En el tema oscuro, el de "Salta" en blanco */}
+              {/* Logo para fondo claro, y el normal en el tema oscuro */}
               <img src="/img/logo-claro.png" alt="Los Cardones" className="logo-topbar logo-tema-claro" />
               <img src="/img/logo.png" alt="" className="logo-topbar logo-tema-oscuro" />
             </Link>
@@ -291,10 +289,10 @@ export default function Layout() {
           </div>
         </header>
         <main className="contenido" id="contenido">
-          {/* Los mensajes van arriba de todo, a lo ancho, como en Django */}
+          {/* Mensajes arriba de todo */}
           <ProveedorMensajes>
             <div className="contenedor-pagina">
-              {/* Para las pantallas que se descargan al abrirlas (ej. Reportes) */}
+              {/* Para las pantallas que se cargan aparte, como Reportes */}
               <Suspense fallback={<Cargando />}>
                 <Outlet />
               </Suspense>

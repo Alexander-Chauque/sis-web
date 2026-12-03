@@ -11,7 +11,7 @@ export function CabeceraDetalle({ etiqueta, titulo, children }) {
   );
 }
 
-// Recuadros grises con ícono, etiqueta y valor
+// Recuadro con ícono, etiqueta y valor
 export function Subtarjeta({ icono, etiqueta, children, destacada, ancha }) {
   return (
     <div className={`subtarjeta ${destacada ? "subtarjeta-destacada" : ""} ${ancha ? "subtarjeta-ancha" : ""}`}>
@@ -28,7 +28,7 @@ export function Subtarjetas({ children }) {
   return <div className="detalle-subtarjetas">{children}</div>;
 }
 
-// Título de una sección del detalle, con ícono y una línea de ayuda
+// Título de una sección del detalle
 export function SeccionDetalle({ icono, titulo, descripcion, children, extra }) {
   return (
     <section className="seccion-detalle">
@@ -45,7 +45,7 @@ export function SeccionDetalle({ icono, titulo, descripcion, children, extra }) 
   );
 }
 
-// Dato con etiqueta arriba y el valor en un recuadro con ícono
+// Dato con su etiqueta
 export function Dato({ etiqueta, icono, children }) {
   return (
     <div className="dato-item">
@@ -62,7 +62,7 @@ export function GrillaDatos({ children }) {
   return <div className="grid-datos">{children}</div>;
 }
 
-// Cabecera oscura del perfil: iniciales, nombre, estado y cargo
+// Cabecera del perfil: iniciales, nombre, estado y cargo
 export function PerfilCabecera({ iniciales, nombre, activo, textoActivo = "Activo", textoInactivo = "Inactivo", subtitulo }) {
   return (
     <div className="perfil-header">

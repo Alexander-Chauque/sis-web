@@ -1,5 +1,4 @@
-// Comprobante para el cliente y tickets para cocina, bar y parrilla, iguales a los de Django
-// (comanda_comprobante.html y comanda_ticket.html). Se ven sin el menú, listos para imprimir.
+// Comprobante para el cliente y tickets para cocina, bar y parrilla
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -17,7 +16,7 @@ const diaHora = (valor) => {
   const f = new Date(valor);
   return `${String(f.getDate()).padStart(2, "0")}/${String(f.getMonth() + 1).padStart(2, "0")} ${hora(f)}`;
 };
-// Pesos sin decimales y con punto de miles, como el "floatformat:0g" de Django
+// Monto sin decimales y con punto de miles
 const pesos = (valor) => `$ ${Math.round(Number(valor) || 0).toLocaleString("es-AR")}`;
 const seis = (n) => String(n).padStart(6, "0");
 
@@ -27,7 +26,7 @@ export function Comprobante() {
   const { datos: comanda, cargando, error } = useCarga(`/comandas/${id}/`);
   const [parametros] = useSearchParams();
   const navegar = useNavigate();
-  // Recién cobrada: se imprime solo y al terminar vuelve a la pantalla desde donde se cobró
+  // Si se acaba de cobrar, se imprime solo
   const alCobrar = parametros.get("imprimir") === "1";
   const { aviso, volver } = useLocation().state || {};
   const impreso = useRef(false);
@@ -45,7 +44,7 @@ export function Comprobante() {
       window.removeEventListener("afterprint", alTerminar);
     };
   }, [alCobrar, comanda, navegar, volver, aviso, id]);
-  // Hora de emisión, tomada al abrir la pantalla
+  // Hora en que se imprime
   const [ahora] = useState(() => new Date());
   if (cargando) return <Cargando />;
   if (!comanda) return <Alerta>{error}</Alerta>;
@@ -204,7 +203,7 @@ export function Comprobante() {
   );
 }
 
-// Bebidas al bar, platos de la categoría Parrilla a la parrilla y el resto a la cocina, como en Django
+// Bebidas al bar, parrilla a la parrilla y el resto a la cocina
 const ESTACIONES = [
   { clave: "cocina", titulo: "PLATOS", destino: "Cocina", icono: "bandeja" },
   { clave: "bar", titulo: "BEBIDAS", destino: "Bar", icono: "vaso-blanco" },
@@ -219,16 +218,16 @@ const estacionDe = (item) => {
 export function Tickets() {
   const { id } = useParams();
   const { datos: comanda, cargando, error } = useCarga(`/comandas/${id}/`);
-  // Hora de emisión, tomada al abrir la pantalla
+  // Hora en que se imprime
   const [ahora] = useState(() => new Date());
   const [elegido, setElegido] = useState(null);
   const [parametros] = useSearchParams();
   const navegar = useNavigate();
-  // Recién guardada la comanda: se imprime sola y después vuelve al listado
+  // Si se acaba de guardar, se imprime solo
   const alGuardar = parametros.get("imprimir") === "1";
   const { aviso, resaltar, agregados } = useLocation().state || {};
   const modificada = parametros.get("modificada") === "1";
-  // Al editar sumando productos: llega solo lo agregado (si se recarga la página, se ve la comanda entera)
+  // Si se agregaron productos, solo se imprime lo agregado
   const agregado = parametros.get("agregado") === "1" && Array.isArray(agregados) && agregados.length > 0;
   const impresa = useRef(false);
 
@@ -255,7 +254,7 @@ export function Tickets() {
   );
   const anulada = ["anulado", "cancelado"].includes(comanda.estado_comanda);
 
-  // Para imprimir uno solo, se ocultan los demás mientras dura la impresión
+  // Para imprimir un solo ticket se ocultan los demás
   const imprimir = (clave) => {
     setElegido(clave);
     const alTerminar = () => {
@@ -263,7 +262,6 @@ export function Tickets() {
       window.removeEventListener("afterprint", alTerminar);
     };
     window.addEventListener("afterprint", alTerminar);
-    // Espera a que React oculte los otros tickets antes de abrir la impresión
     setTimeout(() => window.print(), 50);
   };
 

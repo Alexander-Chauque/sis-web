@@ -84,7 +84,7 @@ export default function Bebidas() {
   const confirmar = useConfirmar();
   const bebidas = useCarga("/bebidas/");
   const tipos = useCarga("/tipos-bebida/");
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [formulario, setFormulario] = useState(null);

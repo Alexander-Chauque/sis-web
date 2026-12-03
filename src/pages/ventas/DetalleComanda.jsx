@@ -1,5 +1,4 @@
-// Detalle de una comanda, igual al de Django (comanda_detalle.html):
-// estado, datos de la mesa, productos con sus notas, total y observaciones.
+// Detalle de una comanda: mesa, productos, pagos y total
 import { useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 
@@ -11,7 +10,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useCarga } from "../../hooks/useCarga";
 import { Cobro } from "./Cobro";
 
-// Insignia de estado de Django: color e ícono por estado
+// Color e ícono de cada estado
 const ESTADOS = {
   pagado: { clase: "badge-pagado", icono: "check_circle", texto: "PAGADO" },
   en_preparacion: { clase: "badge-preparacion", icono: "soup_kitchen", texto: "EN PREPARACIÓN" },
@@ -33,10 +32,10 @@ export default function DetalleComanda() {
   const { puede } = useAuth();
   const { datos: comanda, cargando, error: errorCarga } = useCarga(`/comandas/${id}/`);
   const [parametros] = useSearchParams();
-  // Con ?cobrar=1 se abre el cobro directamente
+  // Con ?cobrar=1 se abre el cobro
   const [cobrando, setCobrando] = useState(() => !!parametros.get("cobrar"));
   const [error, setError] = useState("");
-  // Al volver del comprobante después de cobrar llega el aviso del cobro
+  // Mensaje al volver después de cobrar
   const { state } = useLocation();
   const [aviso, setAviso] = useState(state?.aviso || "");
 
@@ -145,7 +144,7 @@ export default function DetalleComanda() {
                   </td>
                   <td style={{ textAlign: "center" }}>
                     {item.cantidad}
-                    {/* Lo que ya se cobró de este producto (cobro por productos o pago del total) */}
+                    {/* Cuánto se pagó de este producto */}
                     {item.pagado > 0 && (
                       <>
                         <br />
@@ -177,7 +176,7 @@ export default function DetalleComanda() {
             <strong>{Number(comanda.saldo_pendiente) > 0 ? `Saldo: ${pesos(comanda.saldo_pendiente)}` : "Saldado"}</strong>
           </div>
         )}
-        {/* Cada pago: cuándo, con qué y qué productos cubrió */}
+        {/* Lista de pagos */}
         {comanda.pagos?.length > 0 && (
           <ul className="pagos-comanda" aria-label="Pagos de la comanda">
             {comanda.pagos.map((pago) => (

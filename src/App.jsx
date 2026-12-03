@@ -32,7 +32,7 @@ import Mesas from "./pages/ventas/Mesas";
 
 const Reportes = lazy(() => import("./pages/reportes/Reportes"));
 
-// Dirección, permiso y pantalla.
+// Ruta, permiso y pantalla
 const PANTALLAS = [
   { ruta: "platos", permiso: "platos:leer", Pantalla: Platos },
   { ruta: "bebidas", permiso: "bebidas:leer", Pantalla: Bebidas },
@@ -70,7 +70,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
 
       <Route element={<RutaPrivada />}>
-        {/* Para imprimir: sin la barra del menú */}
+        {/* Pantallas para imprimir, sin el menú */}
         <Route element={<RutaPrivada permiso="comandas:leer" />}>
           <Route path="comandas/:id/comprobante" element={<Comprobante />} />
           <Route path="comandas/:id/tickets" element={<Tickets />} />
@@ -78,21 +78,21 @@ export default function App() {
 
         <Route element={<Layout />}>
           <Route index element={<Panel />} />
-          {/* Páginas de entrada de los módulos: cada tarjeta se muestra según los permisos */}
+          {/* Páginas de cada módulo */}
           <Route path="inventario" element={<PaginaModulo key="inventario" modulo="inventario" />} />
           <Route path="personal" element={<PaginaModulo key="empleados" modulo="empleados" />} />
           <Route path="finanzas" element={<PaginaModulo key="finanzas" modulo="finanzas" />} />
           <Route path="cuenta/perfil" element={<MiPerfil />} />
           <Route path="cuenta/contrasena" element={<CambiarContrasena />} />
           <Route path="cuenta/permisos" element={<MisPermisos />} />
-          {/* Parcial Nº 2 (M3): cada usuario ve las notificaciones dirigidas a su cargo */}
+          {/* Notificaciones */}
           <Route path="notificaciones" element={<Notificaciones />} />
           <Route path="estaciones" element={<Navigate to="/estaciones/cocina" replace />} />
-          {/* Parcial Nº 2 (M2): los consolidados ahora son pestañas de Reportes, como en Django */}
+          {/* Los consolidados ahora están dentro de Reportes */}
           <Route path="reportes/consolidados" element={<Navigate to="/reportes?tab=rentabilidad" replace />} />
           {PANTALLAS.map(({ ruta, permiso, Pantalla, props }) => (
             <Route key={ruta} element={<RutaPrivada permiso={permiso} />}>
-              {/* key: al pasar de un catálogo a otro, la pantalla empieza de cero */}
+              {/* Con key la pantalla se vuelve a crear al cambiar de catálogo */}
               <Route path={ruta} element={<Pantalla key={ruta} {...props} />} />
             </Route>
           ))}

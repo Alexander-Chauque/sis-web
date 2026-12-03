@@ -1,6 +1,4 @@
-// Bandeja de notificaciones (Parcial Nº 2, módulo M3).
-// Las alertas las crean las reglas de Django (notificaciones/reglas.py) para el cargo de destino:
-// venta inusual al cobrar, y comandas demoradas o cajas abiertas con el comando evaluar_alertas.
+// Bandeja de notificaciones
 import { useState } from "react";
 
 import { avisarCambioNotificaciones } from "../../components/Campana";
@@ -14,7 +12,7 @@ import { useCarga } from "../../hooks/useCarga";
 import { useNotificar } from "../../hooks/useNotificar";
 import { api, mensajeDeError } from "../../services/api";
 
-// Fecha como en la bandeja de Django: 16/11/2026 20:35
+// Fecha con formato 16/11/2026 20:35
 const fechaCorta = (valor) => {
   const f = new Date(valor);
   const dd = String(f.getDate()).padStart(2, "0");
@@ -22,7 +20,7 @@ const fechaCorta = (valor) => {
   return `${dd}/${mm}/${f.getFullYear()} ${f.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
 };
 
-// Ícono y color de cada tipo de alerta, como en la bandeja de Django
+// Ícono y color de cada tipo de alerta
 const TIPOS = {
   VENTA_INUSUAL: { icono: "trending_up", color: "badge-entregado" },
   COMANDA_DEMORADA: { icono: "timer", color: "badge-preparacion" },
@@ -32,22 +30,22 @@ const ESTADOS = [
   { valor: "sin_leer", texto: "Sin leer" },
   { valor: "leida", texto: "Leídas" },
 ];
-// Tipo y estado con casillas, como en Django: sin ninguna marcada se muestran todas
+// Filtros de tipo y estado (sin ninguno marcado se ven todas)
 const FILTROS_VACIOS = { buscar: "", tipos: [], estados: [] };
 
-// Nivel del cargo Administrador (empleados/decorators.py de Django)
+// Nivel del cargo Administrador
 const NIVEL_ADMINISTRADOR = 5;
 
 export default function Notificaciones() {
   const { usuario } = useAuth();
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState({ ...FILTROS_VACIOS, pagina: 1, por_pagina: 10 });
   const consulta = Object.fromEntries(
     Object.entries({
       buscar: filtros.buscar,
       tipo: filtros.tipos.join(","),
-      // "Sin leer" y "Leídas" a la vez equivalen a no filtrar por estado
+      // Si están marcados los dos estados es lo mismo que no filtrar
       estado: filtros.estados.length === 1 ? filtros.estados[0] : "",
       pagina: filtros.pagina,
       por_pagina: filtros.por_pagina,
@@ -77,8 +75,7 @@ export default function Notificaciones() {
     }
   };
 
-  // Revisa ahora las reglas de comandas demoradas y cajas abiertas (lo mismo que evaluar_alertas.bat).
-  // Las alertas nuevas quedan en la bandeja y Django las manda también por correo.
+  // Revisa ahora si hay comandas demoradas o cajas abiertas hace mucho
   const revisarAhora = async () => {
     setOcupado(true);
     try {

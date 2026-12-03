@@ -56,7 +56,7 @@ export default function FormularioIngrediente() {
     };
   }, [esEdicion, id]);
 
-  // Guarda la foto elegida y una dirección temporal para mostrarla, liberando la anterior
+  // Guarda la foto elegida y la muestra
   const cambiarFotoNueva = (archivo) => {
     if (vistaPrevia) URL.revokeObjectURL(vistaPrevia);
     setFotoNueva(archivo);
@@ -88,7 +88,7 @@ export default function FormularioIngrediente() {
     evento.preventDefault();
     setError("");
 
-    // Acepta la coma decimal que suele usarse en Argentina
+    // Acepta coma o punto como decimal
     const costoTexto = costo.trim().replace(",", ".");
     const costoNumero = Number(costoTexto);
     if (!nombre.trim() || !costoTexto || !unidad) {
@@ -108,7 +108,7 @@ export default function FormularioIngrediente() {
     };
     let cuerpo = datos;
     if (fotoNueva) {
-      // FormData permite enviar un archivo junto con los datos
+      // FormData sirve para mandar la foto junto con los datos
       cuerpo = new FormData();
       Object.entries(datos).forEach(([campo, valor]) => cuerpo.append(campo, valor));
       cuerpo.append("imagen_ingrediente", fotoNueva);
@@ -118,7 +118,7 @@ export default function FormularioIngrediente() {
 
     setGuardando(true);
     try {
-      // Subir una foto puede tardar más que un pedido común
+      // Más tiempo porque se sube una foto
       const opciones = fotoNueva ? { timeout: 60000 } : undefined;
       if (esEdicion) {
         await api.patch(`/ingredientes/${id}/`, cuerpo, opciones);

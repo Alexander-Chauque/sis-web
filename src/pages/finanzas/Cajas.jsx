@@ -15,7 +15,7 @@ import "../../caja.css";
 
 const hora = (valor) => new Date(valor).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
 
-// Resultado de una caja cerrada: compara lo que debería haber con lo que se contó
+// Compara lo que debería haber con lo que se contó
 export function ResultadoCaja({ caja }) {
   if (caja.estado_caja === "abierto") return <span className="text-secondary">En curso</span>;
   if (!caja.fecha_arqueo) return <span className="text-secondary">Sin conteo</span>;
@@ -28,7 +28,7 @@ export function ResultadoCaja({ caja }) {
   );
 }
 
-// Tarjeta de arriba: la caja abierta ahora, o cómo abrir una
+// Tarjeta con la caja abierta o con el botón para abrir una
 function CajaActual({ id, puedeAbrir, puedeCerrar, onAbrir }) {
   const detalle = useCarga(id ? `/cajas/${id}/` : null);
   const c = detalle.datos;
@@ -129,7 +129,7 @@ const FILTROS_VACIOS = { buscar: "", estados: [], fecha_desde: "", fecha_hasta: 
 export default function Cajas() {
   const { puede } = useAuth();
   const navegar = useNavigate();
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState({ buscar: "", estado: "", fecha_desde: "", fecha_hasta: "", pagina: 1, por_pagina: 10 });
   const consulta = Object.fromEntries(Object.entries(filtros).filter(([, v]) => v));
@@ -142,7 +142,7 @@ export default function Cajas() {
     setFiltros((f) => ({
       ...f,
       buscar: valores.buscar.trim(),
-      // La API filtra por un solo estado: con los dos marcados es lo mismo que "Todos"
+      // Si están marcados los dos estados es lo mismo que no filtrar
       estado: valores.estados.length === 1 ? valores.estados[0] : "",
       fecha_desde: valores.fecha_desde,
       fecha_hasta: valores.fecha_hasta,

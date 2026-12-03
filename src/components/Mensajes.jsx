@@ -15,13 +15,13 @@ export function ProveedorMensajes({ children }) {
 
   const notificar = useCallback((texto, tipo = "success") => {
     if (!texto) return;
-    // Los errores van en una alerta que hay que cerrar; el resto, en un aviso flotante que se va solo
+    // Los errores quedan hasta cerrarlos; los demás avisos se van solos
     if (tipo === "danger") {
       setErrores((actuales) => (actuales.includes(texto) ? actuales : [...actuales, texto]));
       return;
     }
     const id = siguiente.current++;
-    // El mismo texto no se repite en pantalla
+    // No repite el mismo mensaje
     setMensajes((actuales) => [...actuales.filter((m) => m.texto !== texto), { id, texto, tipo }].slice(-MAXIMO));
   }, []);
 
@@ -30,7 +30,7 @@ export function ProveedorMensajes({ children }) {
   return (
     <ContextoNotificar.Provider value={notificar}>
       {children}
-      {/* Avisos flotantes: arriba a la derecha (abajo al centro en celular), sin mover la pantalla */}
+      {/* Avisos flotantes */}
       {createPortal(
         <div className="avisos-flotantes no-imprimir" aria-live="polite">
           {mensajes.map((m) => (
@@ -44,7 +44,7 @@ export function ProveedorMensajes({ children }) {
   );
 }
 
-// Se va solo a los 4 segundos; con el mouse encima espera a que lo terminen de leer
+// Se va solo a los 4 segundos, salvo que el mouse esté encima
 function AvisoFlotante({ mensaje, onCerrar }) {
   const [pausado, setPausado] = useState(false);
   const cerrar = useRef(onCerrar);
@@ -106,13 +106,12 @@ function AlertaErrores({ errores, onCerrar }) {
     const anterior = document.activeElement;
     boton.current?.focus();
     const alPresionar = (e) => {
-      // Antes que las ventanas de la pantalla: Escape cierra solo la alerta
+      // Escape cierra primero la alerta
       e.stopPropagation();
       if (e.key === "Escape" || e.key === "Enter") {
         e.preventDefault();
         cerrar.current();
       }
-      // El foco queda en la alerta
       if (e.key === "Tab") {
         e.preventDefault();
         boton.current?.focus();
@@ -125,7 +124,7 @@ function AlertaErrores({ errores, onCerrar }) {
     };
   }, []);
 
-  // Al final de la página: el fondo oscuro tapa también el menú y la barra de arriba
+  // Fondo oscuro que tapa toda la pantalla
   return createPortal(
     <>
       <div className="modal d-block alerta-errores no-imprimir" role="alertdialog" aria-modal="true" aria-labelledby="alerta-errores-titulo" aria-describedby="alerta-errores-texto" onClick={(e) => e.target === e.currentTarget && onCerrar()}>

@@ -1,7 +1,5 @@
-// Inicio: panel con la información del día.
-// Arriba la foto de la peña con el saludo y los accesos rápidos; después los números del día,
-// las ventas de la semana, las comandas activas, el estado de las mesas y los avisos.
-// Cada bloque se muestra solo si el cargo puede leer ese módulo.
+// Pantalla de inicio con el resumen del día.
+// Cada parte se muestra solo si el usuario tiene permiso.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -18,7 +16,7 @@ const ICONO_AVISO = { COMANDA_DEMORADA: "timer", CAJA_ABIERTA: "point_of_sale", 
 
 const plural = (n, palabra) => `${n} ${palabra}${n === 1 ? "" : "s"}`;
 const pesos = (valor) => `$${Math.round(Number(valor) || 0).toLocaleString("es-AR")}`;
-// "$1,2M" o "$850k" para las barras de la semana
+// Monto corto para las barras, por ejemplo $1,2M o $850k
 const pesosCortos = (valor) => {
   const n = Number(valor) || 0;
   if (n >= 1e6) return `$${(n / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`;
@@ -27,14 +25,14 @@ const pesosCortos = (valor) => {
 };
 const horaCorta = (valor) => new Date(valor).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
-// "d/m H:i" como el inicio de Django
+// Fecha y hora cortas: d/m H:i
 function diaYHora(valor) {
   const d = new Date(valor);
   const dos = (n) => String(n).padStart(2, "0");
   return `${dos(d.getDate())}/${dos(d.getMonth() + 1)} ${dos(d.getHours())}:${dos(d.getMinutes())}`;
 }
 
-// Fecha y hora que se actualizan solas
+// Fecha y hora que se actualizan
 function useAhora() {
   const [ahora, setAhora] = useState(() => new Date());
   useEffect(() => {
@@ -44,7 +42,7 @@ function useAhora() {
   return ahora;
 }
 
-// Hoy contra ayer: "▲ 12% vs ayer", "▼ 5% vs ayer", "Igual que ayer" o "Ayer sin ventas"
+// Comparación con las ventas de ayer
 function Tendencia({ hoy, ayer }) {
   const actual = Number(hoy) || 0;
   const anterior = Number(ayer) || 0;
@@ -103,7 +101,7 @@ function Vacio({ icono, titulo, texto }) {
   );
 }
 
-// Lo cobrado cada día de la última semana, en barras; hoy resaltado
+// Ventas de los últimos 7 días
 function VentasSemana({ dias }) {
   const maximo = Math.max(...dias.map((d) => Number(d.total)), 1);
   const total = dias.reduce((s, d) => s + Number(d.total), 0);
@@ -142,7 +140,7 @@ function VentasSemana({ dias }) {
   );
 }
 
-// Mesas ocupadas y libres por ubicación (Salón, Patio)
+// Mesas ocupadas y libres por ubicación
 function zonasDeMesas(mesas) {
   const zonas = new Map();
   mesas.forEach((m) => {
@@ -166,7 +164,7 @@ export default function Panel() {
   const mesas = useCarga(verMesas ? "/mesas/" : null);
   const comandas = useCarga(verComandas ? "/comandas/" : null, { abiertas: "1" });
   const cajas = useCarga(verCaja ? "/cajas/" : null, { estado: "abierto" });
-  // Avisos: las notificaciones sin leer del cargo, como en el inicio de Django
+  // Notificaciones sin leer
   const avisos = useCarga("/notificaciones/", { estado: "sin_leer", por_pagina: MAXIMO_AVISOS });
   const ahora = useAhora();
 
@@ -180,7 +178,7 @@ export default function Panel() {
   const disponibles = zonas.reduce((s, z) => s + z.disponibles, 0);
   const cajaAbierta = cajas.datos?.caja_abierta ? cajas.datos.resultados.find((c) => c.id_caja === cajas.datos.caja_abierta) : null;
 
-  // Accesos rápidos, según lo que puede hacer el cargo
+  // Accesos rápidos según los permisos
   const accesos = [
     puede("comandas:escribir") && { a: "/comandas/nueva", icono: "add", texto: "Nueva comanda", principal: true },
     verComandas && { a: "/comandas", icono: "receipt_long", texto: "Comandas" },
@@ -195,7 +193,6 @@ export default function Panel() {
           <span className="inicio-banner-etiqueta">Peña folclórica · Restaurante · Salta</span>
           <h1 className="inicio-saludo">
             ¡Hola, {nombre}!
-            {/* Mano saludando al lado del nombre */}
             <Icono nombre="waving_hand" className="inicio-saludo-mano" />
           </h1>
           <p className="inicio-banner-fecha-texto">
@@ -256,7 +253,6 @@ export default function Panel() {
               />
             </>
           )}
-          {/* La ocupación de mesas ya está en el panel de abajo: acá no se repite */}
           {verProductos && (
             <Indicador a="/inventario" icono="inventory_2" tono="azul" nombre="Productos" valor={resumen.productos} detalle="Platos y bebidas disponibles" />
           )}

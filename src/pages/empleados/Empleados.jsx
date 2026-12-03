@@ -142,7 +142,7 @@ export default function Empleados() {
   const confirmar = useConfirmar();
   const empleados = useCarga("/empleados/");
   const cargos = useCarga(puede("empleados:escribir") || puede("empleados:modificar") ? "/empleados/cargos/" : null);
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [formulario, setFormulario] = useState(null);
@@ -153,7 +153,7 @@ export default function Empleados() {
   const [ocupado, setOcupado] = useState(null);
 
   const lista = useMemo(() => empleados.datos || [], [empleados.datos]);
-  // Los cargos que aparecen en la lista, para las casillas del filtro
+  // Cargos para el filtro
   const opcionesCargo = useMemo(() => {
     const vistos = new Map();
     lista.forEach((e) => vistos.set(e.cargo_nombre || "Sin cargo", true));
@@ -298,7 +298,7 @@ export default function Empleados() {
                             titulo={e.estado ? `Dar de baja a ${e.nombre_empleado} ${e.apellido_empleado}` : `Reactivar a ${e.nombre_empleado} ${e.apellido_empleado}`}
                             disabled={ocupado === e.id_empleado}
                             onClick={() => {
-                              // Los mismos mensajes que empleados/views.py de Django
+                              // Mensajes de confirmación
                               if (e.estado && e.es_yo) setError("No puedes darte de baja a ti mismo");
                               else if (!e.puede_gestionar) setError(SIN_NIVEL_EMPLEADO);
                               else cambiarEstado(e);

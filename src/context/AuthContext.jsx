@@ -1,4 +1,4 @@
-// Guarda quién inició sesión y qué puede hacer, para usarlo en cualquier pantalla.
+// Datos del usuario que inició sesión y sus permisos
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { api, configurarVencimiento, tokens } from "../services/api";
@@ -7,7 +7,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
-  // Si ya hay un token, primero hay que consultar quién es el usuario
+  // Si hay un token guardado, primero se buscan los datos del usuario
   const [cargando, setCargando] = useState(() => !!tokens.acceso());
 
   const cerrarSesion = useCallback(() => {

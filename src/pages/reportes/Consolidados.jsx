@@ -1,6 +1,4 @@
-// Reportes consolidados (Parcial Nº 2, módulo M2): cada uno cruza datos de dos o más procesos.
-// Se muestran como pestañas de "Reportes y Estadísticas", igual que en Django (reportes/consolidado.html).
-// Los datos y el PDF los arma Django (reportes/consolidados.py).
+// Reportes consolidados: cada uno junta datos de varias partes del sistema
 import Chart from "chart.js/auto";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -14,7 +12,7 @@ import { usePaginaLocal } from "../../hooks/usePaginaLocal";
 import { api, mensajeDeError } from "../../services/api";
 import { fechaISO } from "../../utils/formato";
 
-// "$ -1.234,50" -> -1234.5 (los montos llegan con el formato argentino que arma Django)
+// Convierte un monto con formato "$ -1.234,50" en número
 const aNumero = (texto) => {
   const limpio = String(texto ?? "").replace(/[^\d,-]/g, "").replace(",", ".");
   const n = Number(limpio);
@@ -26,7 +24,7 @@ const VERDE = "rgba(16, 185, 129, 0.85)";
 const ROJO = "rgba(239, 68, 68, 0.85)";
 const NARANJA = "rgba(245, 166, 35, 0.85)";
 
-// Qué columna se grafica en cada consolidado y cómo
+// Columna que se grafica en cada reporte
 const GRAFICOS = {
   rentabilidad: {
     columna: "Margen",
@@ -54,7 +52,7 @@ const GRAFICOS = {
 
 const pesosEje = (v) => `$${Number(v).toLocaleString("es-AR", { maximumFractionDigits: 0 })}`;
 
-// Barras horizontales arriba de la tabla, con todas las filas del reporte (no solo la página)
+// Gráfico de barras con todas las filas del reporte
 function GraficoConsolidado({ clave, reporte }) {
   const config = GRAFICOS[clave];
   const lienzo = useRef(null);
@@ -120,9 +118,9 @@ function GraficoConsolidado({ clave, reporte }) {
   );
 }
 
-// rango: { fecha_desde, fecha_hasta } compartido con las demás pestañas de Reportes
+// rango tiene fecha_desde y fecha_hasta
 export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRango }) {
-  // Lo que se escribe en los filtros y lo que ya se aplicó con "Filtrar"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState({ ...rango, extra: "", filas: 10 });
   const [extra, setExtra] = useState({});
   const aplicados = { ...rango, ...extra };
@@ -132,7 +130,7 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
 
   const [error, setError] = useState("");
   const [exportando, setExportando] = useState(false);
-  // El PDF se muestra antes de descargarlo
+  // PDF para la vista previa
   const [pdf, setPdf] = useState(null);
 
   const filtrar = (evento) => {
@@ -146,7 +144,7 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
     pagina.cambiarPorPagina(Number(borrador.filas));
   };
 
-  // El PDF lo genera Django, con encabezado institucional y pie con filtros, usuario, fecha y hora
+  // Pide el PDF con los filtros aplicados
   const exportarPDF = async () => {
     setError("");
     setExportando(true);
@@ -169,7 +167,7 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
       <Notificar texto={error || reporte.error} onListo={() => setError("")} />
       {pdf && <VistaPDF pdf={pdf} onCerrar={() => setPdf(null)} />}
 
-      {/* Filtros: fechas, el filtro propio del reporte y cuántas filas mostrar */}
+      {/* Filtros */}
       <div className="filtros-reportes filtros-consolidado no-imprimir">
         <form className="filtros-reportes-fechas" onSubmit={filtrar}>
           <div className="grupo-filtro">
@@ -217,9 +215,7 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
       {!r ? (
         reporte.cargando && <Cargando />
       ) : (
-        // Mismo panel y tarjeta que las demás pestañas de Reportes (Top 5, Categorías...)
         <div className="area-reporte">
-        {/* El gráfico resume la tabla de abajo */}
         <GraficoConsolidado key={`${clave}|${JSON.stringify(aplicados)}`} clave={clave} reporte={r} />
         <section className={`tarjeta-top ${reporte.cargando ? "opacity-50" : ""}`}>
           <div className="titulo-top">

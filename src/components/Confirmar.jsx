@@ -6,7 +6,7 @@ import { Icono } from "./Icono";
 
 const MAXIMO_MOTIVO = 250;
 
-// Título, ícono y botón según lo que se pide confirmar, si no se indican
+// Título, ícono y botón por defecto según lo que se confirma
 function completar(opciones) {
   const datos = typeof opciones === "string" ? { mensaje: opciones } : opciones;
   const texto = (datos.mensaje || datos.titulo || "").toLowerCase();

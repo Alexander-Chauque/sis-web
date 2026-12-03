@@ -1,4 +1,4 @@
-// La usan las categorías de platos, los tipos de bebida, las categorías de gasto y los métodos de pago.
+// Pantalla para los catálogos simples (categorías, tipos y métodos de pago)
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -25,7 +25,7 @@ export default function Catalogo({ config }) {
   const { puede } = useAuth();
   const confirmar = useConfirmar();
   const { datos, cargando, error: errorCarga, setDatos } = useCarga(config.ruta);
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [error, setError] = useState("");

@@ -1,7 +1,7 @@
-// La caja, explicada paso a paso para que se entienda el recorrido:
-// 1) se abre con el efectivo del cajón, 2) durante el turno se suman cobros y restan gastos,
+// Detalle de la caja en pasos:
+// 1) se abre con el efectivo inicial, 2) se suman los cobros y se restan los gastos,
 // 3) al cerrar se cuenta el efectivo y se compara con lo que debería haber.
-// "Contar efectivo" (arqueo) es un control a mitad de turno y no cierra la caja.
+// Contar efectivo (arqueo) es un control y no cierra la caja.
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -40,14 +40,14 @@ function useCaja() {
   return { id, ...carga };
 }
 
-// ¿Hubo cobros o gastos después del último conteo? Entonces ese conteo ya no coincide
+// Si hubo movimientos después del último conteo, ya no coincide
 function movimientosDespuesDelConteo(caja) {
   if (!caja.fecha_arqueo) return false;
   const conteo = new Date(caja.fecha_arqueo);
   return [...caja.pagos.map((p) => p.fecha_hora), ...caja.gastos.map((g) => g.fecha_hora_gasto)].some((f) => new Date(f) > conteo);
 }
 
-// La cuenta del cajón en tarjetas: al abrir + cobros en efectivo − gastos = debería haber
+// Cuenta de la caja: inicial + cobros en efectivo - gastos
 function CuentaCajon({ caja }) {
   return (
     <>
@@ -98,7 +98,7 @@ function CuentaCajon({ caja }) {
   );
 }
 
-// Campo del efectivo contado: la diferencia aparece mientras se escribe
+// Campo del efectivo contado que muestra la diferencia
 function ContarEfectivo({ esperado, valor, onCambiar }) {
   const contado = parseFloat(String(valor).replace(",", "."));
   const hay = valor !== "" && !Number.isNaN(contado);
@@ -350,7 +350,7 @@ export default function DetalleCaja() {
   );
 }
 
-// Contar efectivo (arqueo): control a mitad de turno, no cierra la caja
+// Contar efectivo (no cierra la caja)
 export function ArqueoCaja() {
   const navegar = useNavigate();
   const { usuario } = useAuth();
@@ -427,7 +427,7 @@ export function ArqueoCaja() {
   );
 }
 
-// Cerrar en un solo paso: se cuenta el efectivo, se ve si falta o sobra y se cierra
+// Cerrar la caja: se cuenta el efectivo y se cierra
 export function CerrarCaja() {
   const navegar = useNavigate();
   const { usuario } = useAuth();

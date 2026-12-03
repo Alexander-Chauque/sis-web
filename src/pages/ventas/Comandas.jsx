@@ -19,7 +19,7 @@ const ESTADOS = Object.entries(ESTADOS_COMANDA)
 
 const lista = (texto) => (texto ? texto.split(",").filter(Boolean) : []);
 
-// Panel de filtros. Se crea de nuevo cuando cambia la dirección, para mostrar lo aplicado.
+// Panel de filtros
 function Filtros({ aplicados, mesas, onAplicar }) {
   const [borrador, setBorrador] = useState({
     buscar: aplicados.buscar,
@@ -87,14 +87,14 @@ export default function Comandas() {
   const puedeModificar = puede("comandas:modificar");
   const confirmar = useConfirmar();
   const [error, setError] = useState("");
-  // Al volver de registrar o editar una comanda llega el aviso de que se guardó
+  // Mensaje al volver después de guardar
   const { state } = useLocation();
   const [aviso, setAviso] = useState(state?.aviso || "");
   const resaltar = state?.resaltar;
   const [enviando, setEnviando] = useState(false);
   const [cobrando, setCobrando] = useState(null); // comanda con el modal de pago abierto
 
-  // Anular desde el listado: pide el motivo y libera la mesa
+  // Anular: pide el motivo
   const anular = async (comanda) => {
     const respuesta = await confirmar(opcionesAnularComanda(comanda));
     if (respuesta) cambiarEstado(comanda, "anulado", respuesta.motivo);
@@ -161,7 +161,7 @@ export default function Comandas() {
                     <td>{c.mozo}</td>
                     <td className="text-nowrap">
                       {dinero(c.total_comanda)}
-                      {/* Con pagos parciales*/}
+                      {/* Saldo si hay pagos parciales */}
                       {c.estado_comanda !== "pagado" && Number(c.total_pagado) > 0 && (
                         <small className="d-block text-secondary">Saldo: {dinero(c.saldo_pendiente)}</small>
                       )}
@@ -172,7 +172,7 @@ export default function Comandas() {
                     <td className="text-nowrap">{fechaHora(c.fecha_hora)}</td>
                     <td>
                       <div className="acciones-tabla">
-                        {/* Entregar el pedido en la mesa: después ya se puede cobrar */}
+                        {/* Marcar como entregada */}
                         {puedeModificar && ["pendiente", "en_preparacion"].includes(c.estado_comanda) && (
                           <button
                             type="button"
@@ -185,7 +185,7 @@ export default function Comandas() {
                             <Icono nombre="room_service" />
                           </button>
                         )}
-                        {/* Cobrar en el lugar, solo lo que ya se entregó (como en Django) */}
+                        {/* Cobrar (solo si ya se entregó) */}
                         {puedeModificar && c.estado_comanda === "entregado" && Number(c.saldo_pendiente) > 0 && (
                           <button type="button" className="btn-icon btn-cobrar" title={`Cobrar la comanda #${c.id_comanda}`} aria-label={`Cobrar la comanda #${c.id_comanda}`} onClick={() => setCobrando(c)}>
                             <Icono nombre="payments" />

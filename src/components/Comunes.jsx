@@ -6,10 +6,9 @@ import { ESTADOS_COMANDA } from "../utils/formato";
 import { Icono } from "./Icono";
 import { ubicar } from "./menu";
 
-// Encabezado de cada pantalla: flecha de volver, ícono, título, subtítulo y botones.
-// (Sin migas de pan: el menú lateral ya marca dónde está el usuario.)
+// Encabezado de cada pantalla: ícono, título, subtítulo y botones
 export function Encabezado({ titulo, subtitulo, icono, children, volver }) {
-  // Sin ícono propio, toma el de la opción del menú en la que está
+  // Si no tiene ícono, usa el del menú
   const { grupo, opcion } = ubicar(useLocation().pathname);
   return (
     <>
@@ -39,7 +38,6 @@ const DURACION_AVISO = 5000;
 
 export function Alerta({ tipo = "danger", children, onCerrar }) {
   if (!children) return null;
-  // La clave hace que un mensaje nuevo vuelva a empezar la cuenta
   return (
     <AlertaVisible key={typeof children === "string" ? children : undefined} tipo={tipo} onCerrar={onCerrar}>
       {children}
@@ -96,7 +94,7 @@ export function Vacio({ columnas, children }) {
   );
 }
 
-// Etiqueta con el asterisco de obligatorio en rojo, como en los formularios de Django
+// Etiqueta con asterisco rojo para los campos obligatorios
 export function Etiqueta({ texto }) {
   if (typeof texto !== "string" || !texto.endsWith(" *")) return texto;
   return (
@@ -106,7 +104,7 @@ export function Etiqueta({ texto }) {
   );
 }
 
-// Etiqueta, campo y ayuda de un formulario.
+// Etiqueta, campo y texto de ayuda
 export function Campo({ id, etiqueta, ayuda, children, className = "mb-3", prefijo }) {
   return (
     <div className={`grupo-campo ${className}`}>
@@ -126,7 +124,7 @@ export function Campo({ id, etiqueta, ayuda, children, className = "mb-3", prefi
   );
 }
 
-// Ícono del encabezado de la ventana según lo que hace, como los modales de Django
+// Ícono de la ventana según lo que hace
 function iconoDeVentana(titulo, peligro, conFormulario) {
   if (peligro) return "warning";
   if (!conFormulario) return "info";
@@ -153,7 +151,7 @@ export function Modal({
   botonPeligro = peligro,
 }) {
   const ventana = useRef(null);
-  // En una referencia: así el efecto corre una sola vez y no mueve el foco mientras se escribe
+  // Se guarda en una referencia para que el efecto corra una sola vez
   const cerrar = useRef(onCerrar);
   const ocupado = useRef(enviando);
   useEffect(() => {
@@ -166,7 +164,7 @@ export function Modal({
       if (evento.key === "Escape" && !ocupado.current) cerrar.current();
     };
     document.addEventListener("keydown", alPresionar);
-    // Lleva el foco al primer campo, o a la ventana si no tiene campos
+    // Pone el foco en el primer campo
     const primero = ventana.current?.querySelector("input:not([type=hidden]), select, textarea");
     (primero || ventana.current)?.focus();
     document.body.classList.add("modal-open");
@@ -178,7 +176,7 @@ export function Modal({
 
   const enviar = (evento) => {
     evento.preventDefault();
-    // La ventana va al final de la página, pero React lleva el envío a la pantalla de abajo: que no siga
+    // Evita que el envío llegue al formulario de atrás
     evento.stopPropagation();
     onEnviar?.();
   };

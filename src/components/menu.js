@@ -22,8 +22,7 @@ export const MENU = [
     resumen: "Control de mesas y comandas",
     opciones: [
       { a: "/mesas", texto: "Mesas", icono: "table_restaurant", permiso: "mesas:leer", pie: { titulo: "Mesas", descripcion: "Gestión de mesas" } },
-      // "Cocina, bar y parrilla" (/estaciones) queda fuera del menú: los cargos de cocina no tienen
-      // acceso al sistema y reciben el pedido por el ticket impreso. La pantalla sigue en el código.
+      // La pantalla de estaciones (cocina, bar y parrilla) no está en el menú
     ],
   },
 
@@ -84,7 +83,7 @@ export const MENU = [
 const CUENTA = { titulo: "Sistema", icono: "person", descripcion: "Panel principal del sistema", opciones: [] };
 const INICIO = { titulo: "Sistema", icono: "home", descripcion: "Panel principal del sistema", opciones: [] };
 
-// Grupo y opción del menú a los que pertenece una ruta (para el ícono y el pie de página)
+// Busca a qué grupo y opción del menú pertenece una ruta
 export function ubicar(ruta) {
   if (ruta.startsWith("/cuenta")) return { grupo: CUENTA, opcion: null };
   const deModulo = MENU.find((g) => g.inicio === ruta);

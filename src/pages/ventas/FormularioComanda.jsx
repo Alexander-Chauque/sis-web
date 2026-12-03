@@ -1,4 +1,4 @@
-// Tomar un pedido nuevo o cambiar los productos de una comanda abierta
+// Crear o editar una comanda
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -18,7 +18,7 @@ import { ELEMENTOS, MESAS, PILARES, PROPORCION, posicion, ZONAS } from "./planoS
 const MAXIMO = 999;
 const clave = (item) => `${item.tipo}-${item.id}`;
 
-// Notas rápidas por tipo de producto; las opuestas se reemplazan entre sí
+// Notas rápidas por tipo de producto
 const NOTAS = {
   plato: ["sin sal", "sin cebolla", "bien cocido", "jugoso", "sin picante"],
   bebida: ["sin hielo", "con hielo", "natural", "con limón"],
@@ -43,13 +43,12 @@ function alternarNota(texto, nota) {
   return lista.join(", ").slice(0, 120);
 }
 
-// Cada línea del carrito tiene su propia clave: el mismo producto puede ir en dos líneas con notas distintas
+// Cada línea tiene su clave, porque un producto puede ir en dos líneas con notas distintas
 let siguienteLinea = 1;
 const nuevaLinea = (datos) => ({ ...datos, linea: siguienteLinea++ });
 
-// Lo que se sumó al editar, para el ticket: las cantidades nuevas de cada producto con su nota.
-// Si además se quitó o se bajó algo, devuelve [] y se imprime la comanda entera (modificada),
-// para que la cocina se entere también de lo que ya no va. Igual que en Django.
+// Devuelve lo que se agregó al editar, para imprimir solo eso.
+// Si se quitó algo, devuelve [] y se imprime la comanda entera.
 function lineasAgregadas(antes, despues) {
   const claveLinea = (i) => `${i.tipo}|${i.id ?? i.nombre}|${(i.observacion || "").trim()}`;
   const sumar = (items) =>
@@ -74,7 +73,7 @@ const iniciales = (nombre = "") =>
     .join("")
     .toUpperCase();
 
-// Celular del mozo: menos de 700px de ancho. Solo cambia cómo se ve, no lo que hace.
+// Pantalla de celular (menos de 700px)
 const CELULAR = "(max-width: 699px)";
 function useEsCelular() {
   return useSyncExternalStore(
@@ -87,7 +86,7 @@ function useEsCelular() {
   );
 }
 
-// Mozos: un botón por mozo, se elige con un toque
+// Botones para elegir el mozo
 function ElegirMozo({ mozos, elegido, onElegir }) {
   if (!mozos) return <Cargando />;
   return (
@@ -119,7 +118,7 @@ export default function FormularioComanda() {
   const mesas = useCarga("/mesas/");
   const comanda = useCarga(id ? `/comandas/${id}/` : null);
   const mozos = useCarga("/comandas/mozos/");
-  // Comandas abiertas: para el panel de las mesas con pedido, la espera y "Tus mesas"
+  // Comandas abiertas
   const abiertas = useCarga("/comandas/", { abiertas: "1" });
   const recargarPlano = () => {
     mesas.recargar();
@@ -132,11 +131,11 @@ export default function FormularioComanda() {
   if (comanda.datos && !comanda.datos.esta_abierta) {
     return <Alerta tipo="warning">La comanda #{id} está cerrada: no se puede editar.</Alerta>;
   }
-  // El editor se crea recién con los datos cargados: así arranca con lo que ya tenía la comanda
+  // El editor se muestra cuando ya están los datos
   return <Editor id={id} productos={productos.datos} mesas={mesas} comanda={comanda.datos} mozos={mozos} abiertas={abiertas.datos} onCambioPlano={recargarPlano} />;
 }
 
-// Tarjeta con título e ícono, como las de la pantalla de comandas de Django
+// Tarjeta con título e ícono
 function Tarjeta({ icono, paso, titulo, extra, children, className = "" }) {
   return (
     <section className={`tarjeta-comanda ${className}`}>
@@ -156,23 +155,23 @@ function Tarjeta({ icono, paso, titulo, extra, children, className = "" }) {
   );
 }
 
-// Estado de cada mesa del plano según la API
+// Estado de cada mesa
 function estadoDeMesa(mesa) {
   if (!mesa) return "sin-cargar";
   if (mesa.comanda_abierta) return "ocupada";
   return mesa.estado_mesa ? "libre" : "sin-pedido";
 }
 
-// Minutos desde que se tomó el pedido, como en Django: 25', 3h o 2d
+// Minutos de espera, por ejemplo 25', 3h o 2d
 const MINUTOS_DEMORA = 30;
 const minutosDesde = (fecha, ahora) => Math.max(0, Math.floor((ahora - new Date(fecha).getTime()) / 60000));
 const textoEspera = (m) => (m < 60 ? `${m}'` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`);
 const textoEsperaLargo = (m) => (m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} días`);
-// Se demora lo que todavía no se entregó
+// Está demorada si pasaron 30 minutos y no se entregó
 const estaDemorada = (c, m) => ["pendiente", "en_preparacion"].includes(c.estado_comanda) && m >= MINUTOS_DEMORA;
 const horaDe = (fecha) => new Date(fecha).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
 
-// Reloj que avanza cada minuto, para la espera de las mesas
+// Se actualiza cada minuto
 function useMinuto() {
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
@@ -182,11 +181,10 @@ function useMinuto() {
   return ahora;
 }
 
-// Panel de una mesa con pedido: agregar productos, cobrar o ver la comanda
+// Panel de una mesa con pedido
 function PanelMesa({ lugar, comanda: original, ahora, onCerrar, onCobrar }) {
   const { puede } = useAuth();
   const boton = useRef(null);
-  // Al marcarla como entregada se actualiza acá mismo y aparece Cobrar
   const [comanda, setComanda] = useState(original);
   const [entregando, setEntregando] = useState(false);
   const [error, setError] = useState("");
@@ -270,7 +268,7 @@ function PanelMesa({ lugar, comanda: original, ahora, onCerrar, onCobrar }) {
                     <Icono nombre="add_shopping_cart" /> Agregar productos
                   </Link>
                 )}
-                {/* Solo se cobra lo que ya se entregó en la mesa */}
+                {/* Solo se cobra lo que ya se entregó */}
                 {puedeModificar && saldo > 0 && entregada && (
                   <button type="button" className="btn btn-outline-secondary panel-mesa-boton" onClick={() => onCobrar(comanda)}>
                     <Icono nombre="payments" /> Cobrar
@@ -296,7 +294,7 @@ function PanelMesa({ lugar, comanda: original, ahora, onCerrar, onCobrar }) {
   );
 }
 
-// Plano del local: una mesa libre se elige con un toque; una con pedido abre su panel
+// Plano del local para elegir la mesa
 function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEditada }) {
   const { usuario } = useAuth();
   const esCelular = useEsCelular();
@@ -308,7 +306,7 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
   const comandaDe = new Map((abiertas || []).map((c) => [c.id_comanda, c]));
   const enPlano = new Set(MESAS.map((m) => m.numero));
   const conEstado = (lugar, mesa) => {
-    // Al editar, la mesa de esta comanda cuenta como libre: se puede dejar o cambiar por otra
+    // Al editar, la mesa de esta comanda cuenta como libre
     const propia = comandaEditada && mesa?.comanda_abierta === comandaEditada;
     return {
       ...lugar,
@@ -318,8 +316,7 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
     };
   };
   const enDibujo = MESAS.map((lugar) => conEstado(lugar, porNumero.get(lugar.numero)));
-  // Mesas registradas con un número que no está en el dibujo (ej. la 43): van debajo del plano,
-  // con su estado como cualquier otra (libre, con pedido, demorada...)
+  // Mesas que no están en el dibujo: se muestran abajo
   const fuera = mesas
     .filter((m) => !enPlano.has(m.numero_mesa))
     .sort((a, b) => a.numero_mesa - b.numero_mesa)
@@ -328,14 +325,13 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
   const cuantas = (estado) => lugares.filter((l) => l.estado === estado).length;
   const demoradas = lugares.filter((l) => l.comanda && estaDemorada(l.comanda, minutosDesde(l.comanda.fecha_hora, ahora))).length;
   const actual = mesas.find((m) => String(m.id_mesa) === String(elegida));
-  // Las mesas abiertas del mozo que usa el sistema, de la más antigua a la más nueva
+  // Mesas abiertas del mozo actual
   const misMesas = lugares
     .filter((l) => !comandaEditada && l.comanda && usuario?.id_empleado && l.comanda.mozo_id === usuario.id_empleado)
     .sort((a, b) => new Date(a.comanda.fecha_hora) - new Date(b.comanda.fecha_hora));
   const lugarPanel = lugares.find((l) => l.numero === panel && l.comanda);
 
-  // Una mesa: libre (se elige), con pedido (abre su panel), bloqueada al editar o sin cargar.
-  // Las del dibujo van en su lugar; las de "Fuera del plano", en fila con su número.
+  // Dibuja una mesa según su estado
   const dibujarMesa = (l) => {
     const texto = l.fueraDelPlano ? (
       <>Mesa {l.numero}</>
@@ -389,7 +385,7 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
     );
   };
 
-  // Celular: un botón grande por mesa, con su número y su estado, agrupados por zona
+  // En el celular las mesas se muestran en una grilla por zona
   const ZONAS_CELULAR = ["Salón", "Patio"];
   const porZona = new Map();
   for (const l of lugares) {
@@ -573,7 +569,7 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
           }}
         />
       )}
-      {/* Cobrar ahí mismo, sin ir al detalle de la comanda (como en Django) */}
+      {/* Cobrar sin salir de esta pantalla */}
       {cobrando && (
         <Cobro
           comanda={cobrando}
@@ -584,8 +580,7 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
   );
 }
 
-// Si hay un pedido sin guardar, avisa antes de salir: al cerrar o recargar la pestaña
-// (aviso del navegador) y al tocar un enlace del sistema (ventana propia)
+// Avisa antes de salir si hay cambios sin guardar
 function useAvisoSinGuardar(activo) {
   const confirmar = useConfirmar();
   const navegar = useNavigate();
@@ -617,7 +612,7 @@ function useAvisoSinGuardar(activo) {
       }
     };
     window.addEventListener("beforeunload", alSalir);
-    // En la fase de captura: antes de que el enlace de React cambie de pantalla
+    // true: se ejecuta antes que el enlace
     document.addEventListener("click", alTocar, true);
     return () => {
       window.removeEventListener("beforeunload", alSalir);
@@ -636,7 +631,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
   const avisoCobro = useLocation().state?.aviso;
 
   const [mesa, setMesa] = useState(esEdicion ? String(comanda.mesa) : parametros.get("mesa") || "");
-  // Por defecto, el que está usando el sistema (o el mozo que ya tenía la comanda)
+  // Por defecto, el usuario actual o el mozo de la comanda
   const [mozo, setMozo] = useState(String((esEdicion ? comanda.mozo_id : usuario?.id_empleado) ?? ""));
   const [observaciones, setObservaciones] = useState(comanda?.observaciones_comanda || "");
   // [{linea, tipo, id, nombre, precio, cantidad, nota}]
@@ -647,15 +642,14 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
   );
   const [buscar, setBuscar] = useState("");
   const [tipo, setTipo] = useState("todos");
-  // Categoría de plato o tipo de bebida elegido en la segunda fila ("" = todas)
+  // Categoría elegida ("" = todas)
   const [categoria, setCategoria] = useState("");
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
 
-  // Con pagos se puede cambiar el pedido (incluso quitar algo cargado por error),
-  // siempre que el total no quede por debajo de lo que ya se pagó
+  // Lo que ya se pagó de la comanda
   const pagado = Number(comanda?.total_pagado || 0);
-  // Unidades ya cobradas de cada producto (cobro por productos o pago del total): no se pueden quitar
+  // Unidades ya pagadas de cada producto
   const pagadoPor = useMemo(() => {
     const porProducto = {};
     for (const item of comanda?.items || []) {
@@ -674,7 +668,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
     );
   }, [productos, buscar, tipo, categoria]);
 
-  // Categorías de platos o tipos de bebida que tienen productos, como la fila de Django
+  // Categorías que tienen productos
   const categorias = useMemo(() => {
     if (tipo === "todos") return [];
     const nombres = new Set(productos.filter((p) => p.tipo === tipo).map((p) => p.categoria).filter(Boolean));
@@ -684,7 +678,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
   const total = pedido.reduce((suma, i) => suma + Number(i.precio) * i.cantidad, 0);
   const unidades = pedido.reduce((suma, i) => suma + i.cantidad, 0);
 
-  // Celular: el carrito es una hoja que sube desde abajo al tocar la barra fija
+  // En el celular el carrito se abre desde abajo
   const esCelular = useEsCelular();
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const hojaAbierta = esCelular && carritoAbierto;
@@ -695,19 +689,18 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
     return () => document.removeEventListener("keydown", alPresionar);
   }, [hojaAbierta]);
 
-  // ¿Hay cambios sin guardar? Se compara con cómo estaba al abrir la pantalla
+  // Compara con cómo estaba al abrir para saber si hay cambios
   const huella = (lineas, m, z, o) => JSON.stringify([lineas.map((i) => [i.tipo, i.id, i.cantidad, i.nota.trim()]), m, z, o.trim()]);
   const [original] = useState(() => huella(pedido, mesa, mozo, observaciones));
   const sinGuardar = !guardando && huella(pedido, mesa, mozo, observaciones) !== original;
   useAvisoSinGuardar(sinGuardar);
 
-  // Producto con la ventana de notas abierta, y el último sumado (para marcarlo un instante)
   const [notasDe, setNotasDe] = useState(null);
   const [recien, setRecien] = useState(null);
   const marca = useRef(null);
   useEffect(() => () => clearTimeout(marca.current), []);
 
-  // Suma uno a la línea del producto que no tiene nota; si no hay, abre una línea nueva
+  // Suma uno al producto
   const agregar = (producto) => {
     setRecien(clave(producto));
     clearTimeout(marca.current);
@@ -721,7 +714,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
       return [...actual, nuevaLinea({ tipo: producto.tipo, id: producto.id, nombre: producto.nombre, precio: producto.precio, cantidad: 1, nota: "" })];
     });
 
-  // El resumen muestra una fila por producto, sumando sus líneas
+  // Agrupa las líneas de cada producto
   const grupos = [];
   pedido.forEach((i) => {
     const grupo = grupos.find((g) => g.k === clave(i));
@@ -733,8 +726,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
     }
   });
 
-  // ¿Se puede bajar esta línea a esa cantidad? Ni el total puede quedar debajo de lo ya pagado,
-  // ni el producto debajo de las unidades que ya se cobraron
+  // Revisa que no se baje de lo que ya se pagó
   const totalCon = (item, cantidad) => total - Number(item.precio) * item.cantidad + Number(item.precio) * cantidad;
   const productoCon = (item, cantidad) =>
     pedido.filter((i) => clave(i) === clave(item)).reduce((suma, i) => suma + i.cantidad, 0) - item.cantidad + cantidad;
@@ -763,7 +755,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
 
   const cambiarNota = (item, nota) => setPedido((actual) => actual.map((i) => (i.linea === item.linea ? { ...i, nota } : i)));
 
-  // Separa una unidad en otra línea, para darle otra nota (ej: 2 con hielo y 1 sin hielo)
+  // Separa una unidad para ponerle otra nota
   const separar = (item) =>
     setPedido((actual) => {
       const lugar = actual.findIndex((i) => i.linea === item.linea);
@@ -788,9 +780,9 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
       const { data } = esEdicion
         ? await api.patch(`/comandas/${id}/`, { ...cuerpo, ...(mesa && mesa !== String(comanda.mesa) ? { mesa: Number(mesa) } : {}) })
         : await api.post("/comandas/", { ...cuerpo, mesa: Number(mesa) });
-      // Se va directo a imprimir el ticket; al terminar, vuelve al listado con el aviso
+      // Después de guardar se imprime el ticket
       const aviso = esEdicion ? `Comanda #${data.id_comanda} guardada.` : `Comanda #${data.id_comanda} registrada en la mesa ${data.mesa_numero}.`;
-      // Al editar: si solo se sumaron productos, el ticket lleva solo eso (la cocina ya tiene lo demás)
+      // Si solo se agregaron productos, el ticket lleva solo eso
       const agregados = esEdicion ? lineasAgregadas(comanda.items, data.items) : [];
       const tipoTicket = !esEdicion ? "" : agregados.length ? "&agregado=1" : "&modificada=1";
       navegar(`/comandas/${data.id_comanda}/tickets?imprimir=1${tipoTicket}`, { state: { aviso, resaltar: data.id_comanda, agregados } });
@@ -819,7 +811,6 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
         </Link>
       </Encabezado>
       <Notificar texto={error || mesas.error || mozos.error} onListo={() => setError("")} />
-      {/* Al volver del comprobante después de cobrar una mesa */}
       <Notificar tipo="success" texto={avisoCobro} />
       {pagado > 0 && (
         <Alerta tipo="warning">
@@ -900,7 +891,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                 const cantidad = lineas.reduce((s, i) => s + i.cantidad, 0);
                 const notas = lineas.filter((i) => i.nota.trim());
                 return (
-                  // Toda la tarjeta se toca para sumar, como en Django
+                  // Al tocar la tarjeta se suma el producto
                   <div
                     key={clave(p)}
                     className={`tarjeta-producto producto-card ${cantidad ? "en-pedido" : ""} ${recien === clave(p) ? "recien-agregado" : ""}`}
@@ -908,7 +899,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                   >
                     {cantidad > 0 && <span className="prod-en-pedido">{cantidad} en el pedido</span>}
                     <div className="tarjeta-producto-info">
-                      {/* Los productos vienen de lo más pedido a lo menos; los primeros, marcados */}
+                      {/* Los más pedidos tienen una etiqueta */}
                       {p.destacado && <span className="prod-destacado">Más pedido</span>}
                       <strong>{p.nombre}</strong>
                       <small>
@@ -916,7 +907,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                       </small>
                       <span className="tarjeta-producto-precio">{dinero(p.precio)}</span>
                       {cantidad > 0 && (
-                        // Notas rápidas directo en la tarjeta: se aplican a la primera línea del producto
+                        // Notas rápidas
                         <div className="notas-rapidas notas-en-tarjeta" role="group" aria-label={`Notas para ${p.nombre}`} onClick={(e) => e.stopPropagation()}>
                           {NOTAS[p.tipo].map((nota) => {
                             const activa = tieneNota(lineas[0].nota, nota);
@@ -937,7 +928,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                           </button>
                         </div>
                       )}
-                      {/* Se escribe la nota cuando hay unidades separadas o texto propio (que no está en los botones) */}
+                      {/* Muestra las notas escritas a mano */}
                       {(lineas.length > 1 || partesNota(lineas[0]?.nota || "").some((n) => !NOTAS[p.tipo].includes(n.toLowerCase()))) && (
                         <span className="producto-notas">{notas.map((i) => `${i.cantidad} ${i.nota}`).join(" · ")}</span>
                       )}
@@ -976,7 +967,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
               </div>
             ) : (
               <ul className="lista-pedido">
-                {/* Una fila por producto (las notas se ven y se cambian en la tarjeta del producto) */}
+                {/* Una fila por producto */}
                 {grupos.map(({ k, item, cantidad, ultima }) => (
                   <li key={k} className="item-carrito">
                     <div className="flex-grow-1 min-w-0">
@@ -1007,7 +998,6 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                         value={cantidad}
                         onChange={(e) => {
                           const n = Number(e.target.value.replace(/\D/g, ""));
-                          // La diferencia se aplica a la última línea del producto
                           if (n && ultima.cantidad + n - cantidad >= 1) cambiarCantidad(ultima, ultima.cantidad + n - cantidad);
                         }}
                       />
@@ -1042,7 +1032,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
           </Tarjeta>
         </aside>
       </div>
-      {/* Celular: barra fija con el total y el botón principal; al tocarla se abre el pedido */}
+      {/* Barra del carrito en el celular */}
       {esCelular && (
         <>
           {hojaAbierta && <div className="hoja-fondo" onClick={() => setCarritoAbierto(false)} aria-hidden="true" />}
@@ -1075,7 +1065,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
   );
 }
 
-// Ventana para escribir la nota de un producto, con notas rápidas y la opción de separar una unidad
+// Ventana para escribir la nota de un producto
 function NotasProducto({ lineas, onNota, onSeparar, onCerrar }) {
   const caja = useRef(null);
   const cerrar = useRef(onCerrar);
@@ -1088,7 +1078,6 @@ function NotasProducto({ lineas, onNota, onSeparar, onCerrar }) {
     document.addEventListener("keydown", alPresionar);
     return () => document.removeEventListener("keydown", alPresionar);
   }, []);
-  // Si se borraron todas las unidades, la ventana ya no tiene qué mostrar
   useEffect(() => {
     if (!lineas.length) cerrar.current();
   }, [lineas.length]);

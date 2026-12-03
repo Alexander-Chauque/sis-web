@@ -1,4 +1,4 @@
-// Listado de mesas: filtros a la izquierda y tabla a la derecha.
+// Listado de mesas
 import { useMemo, useState } from "react";
 
 import { Cargando } from "../../components/Cargando";
@@ -67,7 +67,7 @@ export default function Mesas() {
   const { puede } = useAuth();
   const confirmar = useConfirmar();
   const mesas = useCarga("/mesas/");
-  // Lo que se marca en el panel y lo que ya se aplicó con "Aplicar filtros"
+  // Filtros que se están eligiendo y filtros aplicados
   const [borrador, setBorrador] = useState(FILTROS_VACIOS);
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [formulario, setFormulario] = useState(null);
@@ -90,8 +90,7 @@ export default function Mesas() {
 
   const cambiarEstado = async (mesa) => {
     const accion = mesa.estado_mesa ? "marcar como ocupada" : "liberar";
-    // Con una comanda activa no se puede liberar: como en Django, no se pregunta nada
-    // y se muestra directamente el mensaje que devuelve el servidor
+    // Si tiene una comanda activa, se muestra el mensaje del servidor
     const conComanda = !mesa.estado_mesa && mesa.comanda_abierta;
     if (!conComanda && !(await confirmar(`¿Querés ${accion} la mesa ${mesa.numero_mesa}?`))) return;
     setOcupado(mesa.id_mesa);

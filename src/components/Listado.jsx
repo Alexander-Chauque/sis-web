@@ -1,6 +1,4 @@
-// Piezas de los listados:
-// barra de filtros arriba y resultados abajo,
-// botones de acción con íconos y paginación numerada.
+// Componentes de los listados: filtros, botones y paginación
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -17,10 +15,10 @@ export function ListadoLayout({ filtros, children }) {
   );
 }
 
-// Espera antes de buscar mientras se escribe, para no pedir una vez por letra
+// Tiempo de espera antes de buscar mientras se escribe
 const ESPERA_BUSCAR = 400;
 
-// ¿Hay algún filtro puesto? Texto en el buscador o un desplegable con elegidos (su contador)
+// Revisa si hay algún filtro puesto
 function hayFiltrosEn(form) {
   if (!form) return false;
   const conTexto = [...form.querySelectorAll('input[type="search"], input[type="text"]')].some((i) => i.value.trim());
@@ -29,21 +27,19 @@ function hayFiltrosEn(form) {
   return conTexto || conElegidos || conSelect;
 }
 
-// Barra de filtros arriba de la tabla. Se aplican solos: el buscador al dejar de escribir
-// y los desplegables al elegir. "Limpiar filtros" aparece solo si hay alguno puesto.
-// En celular la barra se pliega detrás del título "Filtros".
+// Barra de filtros. Se aplican solos al escribir o elegir.
+// "Limpiar filtros" aparece solo si hay alguno puesto.
 export function PanelFiltros({ onAplicar, onLimpiar, children }) {
   const [abierto, setAbierto] = useState(false);
   const [hayFiltros, setHayFiltros] = useState(false);
   const form = useRef(null);
   const espera = useRef(null);
-  // Siempre la última versión de onAplicar (la que ve los filtros recién elegidos)
+  // Guarda la última versión de onAplicar
   const aplicar = useRef(onAplicar);
   useEffect(() => {
     aplicar.current = onAplicar;
   });
   useEffect(() => () => clearTimeout(espera.current), []);
-  // Revisa si queda algún filtro puesto (al abrir la pantalla y después de cada cambio)
   const revisar = () => setHayFiltros(hayFiltrosEn(form.current));
   useEffect(() => {
     const inicio = setTimeout(revisar, 0);
@@ -53,7 +49,7 @@ export function PanelFiltros({ onAplicar, onLimpiar, children }) {
   const programar = (evento) => {
     clearTimeout(espera.current);
     const escribiendo = ["search", "text"].includes(evento.target?.type);
-    // Se espera al render nuevo, así onAplicar ya tiene los valores elegidos
+    // Espera al próximo render para tener los valores nuevos
     espera.current = setTimeout(
       () => {
         aplicar.current();
@@ -87,7 +83,6 @@ export function PanelFiltros({ onAplicar, onLimpiar, children }) {
           onClick={() => {
             clearTimeout(espera.current);
             onLimpiar();
-            // Después de vaciar los campos, el enlace se oculta
             espera.current = setTimeout(revisar, 0);
           }}
         >
@@ -98,7 +93,7 @@ export function PanelFiltros({ onAplicar, onLimpiar, children }) {
   );
 }
 
-// Botón de la barra que abre una lista (casillas o fechas)
+// Botón que abre una lista desplegable
 function Desplegable({ titulo, cantidad, clase = "", children }) {
   const [abierto, setAbierto] = useState(false);
   const caja = useRef(null);
@@ -152,7 +147,7 @@ export function FiltroBuscar({ id, valor, onCambiar, placeholder, etiqueta = "Bu
   );
 }
 
-// Casillas con la opción "Todos": sin ninguna elegida, se muestran todos
+// Casillas con la opción "Todos"
 export function FiltroCasillas({ titulo, todos = "Todos", opciones, elegidos, onCambiar, largo }) {
   const alternar = (valor) => onCambiar(elegidos.includes(valor) ? elegidos.filter((v) => v !== valor) : [...elegidos, valor]);
   return (
@@ -283,7 +278,7 @@ const ACCIONES = {
   eliminar: { icono: "delete", clase: "btn-clave" },
 };
 
-// Botón cuadrado con ícono de las tablas de Django (ver, editar, dar de baja, eliminar).
+// Botón con ícono para las acciones de la tabla
 export function BotonAccion({ tipo, titulo, onClick, a, disabled, icono: otroIcono }) {
   const { icono: iconoDelTipo, clase } = ACCIONES[tipo];
   const icono = otroIcono || iconoDelTipo;

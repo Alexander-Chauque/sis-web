@@ -1,7 +1,5 @@
-// Registrar el pago de una comanda, como el modal de pago de Django:
-// toda la cuenta, por productos (cada uno paga lo suyo) o un monto,
-// con el método de pago y el vuelto si paga en efectivo.
-// Se abre en el lugar (plano, listado o detalle) sin cambiar de pantalla.
+// Ventana para cobrar una comanda: toda la cuenta, por productos o un monto.
+// Si paga en efectivo calcula el vuelto.
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -17,12 +15,11 @@ const OPCIONES = [
   ["parcial", "Un monto", "payments"],
 ];
 
-// Los productos de la comanda con lo que falta pagar de cada uno (el mismo producto en
-// dos renglones, por ejemplo con distinta nota, se suma)
+// Productos de la comanda con lo que falta pagar de cada uno
 function productosPendientes(items = []) {
   const porProducto = new Map();
   for (const item of items) {
-    // Un producto que ya no está en el inventario no se puede elegir por separado
+    // Si el producto ya no existe no se puede elegir
     if (!item.id) continue;
     const clave = `${item.tipo}-${item.id}`;
     const actual = porProducto.get(clave) || { clave, tipo: item.tipo, id: item.id, nombre: item.nombre, precio: Number(item.precio), cantidad: 0, pagado: 0 };
@@ -33,7 +30,7 @@ function productosPendientes(items = []) {
   return [...porProducto.values()].map((p) => ({ ...p, pendientes: p.cantidad - p.pagado }));
 }
 
-// Lista con un contador por producto: cuántas unidades se pagan ahora
+// Lista de productos con la cantidad a pagar
 function ElegirProductos({ productos, elegidos, onCambiar }) {
   const cambiar = (p, n) => onCambiar({ ...elegidos, [p.clave]: Math.max(0, Math.min(p.pendientes, n)) });
   if (!productos.length) return <p className="cobro-productos-vacio">Cargando los productos...</p>;
@@ -92,7 +89,7 @@ export function Cobro({ comanda, onCerrar }) {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  // Desde el listado o el plano no vienen los productos: se piden al elegir "Por productos"
+  // Si no vinieron los productos, se piden al elegir "Por productos"
   const detalle = useCarga(tipo === "productos" && !comanda.items ? `/comandas/${comanda.id_comanda}/` : null);
   const productos = productosPendientes(comanda.items || detalle.datos?.items);
   const deProductos = productos.reduce((suma, p) => suma + p.precio * (elegidos[p.clave] || 0), 0);
@@ -116,7 +113,7 @@ export function Cobro({ comanda, onCerrar }) {
         tipo_pago: tipo,
         metodo_pago: Number(metodo),
         monto: tipo === "parcial" ? textoMonto(monto) : undefined,
-        // El monto lo calcula Django con el precio de cada producto
+        // El monto lo calcula el servidor
         productos:
           tipo === "productos"
             ? productos.filter((p) => elegidos[p.clave]).map((p) => ({ tipo: p.tipo, id: p.id, cantidad: elegidos[p.clave] }))
@@ -129,7 +126,7 @@ export function Cobro({ comanda, onCerrar }) {
         restante > 0
           ? `Pago de ${dinero(data.monto_cobrado)} registrado en la comanda #${comanda.id_comanda}. Saldo pendiente: ${dinero(restante)}.${textoVuelto}`
           : `Comanda #${comanda.id_comanda} pagada.${textoVuelto}`;
-      // Al terminar de cobrar se imprime el comprobante y después se vuelve a esta pantalla
+      // Después de cobrar se imprime el comprobante
       navegar(`/comandas/${comanda.id_comanda}/comprobante?imprimir=1`, { state: { aviso, volver: pathname } });
     } catch (e) {
       setError(mensajeDeError(e));
@@ -169,7 +166,7 @@ export function Cobro({ comanda, onCerrar }) {
         </div>
       </fieldset>
 
-      {/* Cada uno paga lo suyo: se eligen los productos y el monto se calcula solo */}
+      {/* Elegir productos */}
       {tipo === "productos" && (
         <div className="mb-3">
           <Alerta>{detalle.error}</Alerta>
@@ -208,7 +205,7 @@ export function Cobro({ comanda, onCerrar }) {
         </Campo>
       )}
 
-      {/* Solo con métodos que permiten dar vuelto (por ejemplo, Efectivo) */}
+      {/* Solo para los métodos que dan vuelto */}
       {elegido?.permite_cambio && (
         <>
           <Campo

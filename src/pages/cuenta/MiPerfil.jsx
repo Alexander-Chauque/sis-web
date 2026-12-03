@@ -1,5 +1,4 @@
-// Mi perfil igual a Django (cuenta/mi_perfil.html): cabecera con avatar, mi día y tarjetas
-// de contacto (se edita en la misma tarjeta), datos laborales y seguridad.
+// Mi perfil: datos personales, de contacto, laborales y de seguridad
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -18,7 +17,7 @@ function plural(n, palabra) {
   return n === 1 ? palabra : `${palabra}s`;
 }
 
-// "2026-03-01" → "marzo de 2026"
+// Ejemplo: "2026-03-01" -> "marzo de 2026"
 function mesYAnio(fecha) {
   const [anio, mes] = fecha.split("-");
   return `${MESES[Number(mes) - 1]} de ${anio}`;
@@ -85,7 +84,7 @@ export default function MiPerfil() {
       <Notificar tipo="success" texto={aviso} onListo={() => setAviso("")} />
       <Notificar texto={error} onListo={() => setError("")} />
 
-      {/* Quién soy: la misma cabecera que Contraseña y Mis permisos, con las pestañas */}
+      {/* Cabecera con las pestañas */}
       <CabeceraCuenta
         nombre={nombre}
         usuario={p.usuario}
@@ -141,7 +140,7 @@ export default function MiPerfil() {
       )}
 
       <div className="perfil-grilla">
-        {/* Contacto: lo único que cada uno puede cambiar */}
+        {/* Datos de contacto (lo único que el usuario puede cambiar) */}
         <section className="perfil-tarjeta" aria-labelledby="perfil-contacto">
           <header className="perfil-tarjeta-cabecera">
             <h2 id="perfil-contacto">
@@ -192,7 +191,7 @@ export default function MiPerfil() {
           )}
         </section>
 
-        {/* Datos laborales: los carga el administrador */}
+        {/* Datos laborales (los carga el administrador) */}
         <section className="perfil-tarjeta" aria-labelledby="perfil-laboral">
           <header className="perfil-tarjeta-cabecera">
             <h2 id="perfil-laboral">

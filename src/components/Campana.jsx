@@ -1,4 +1,4 @@
-// Campana del encabezado con la cantidad de notificaciones sin leer (Parcial Nº 2, módulo M3).
+// Campana de notificaciones con la cantidad sin leer
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -6,17 +6,17 @@ import { api } from "../services/api";
 import { Icono } from "./Icono";
 
 const EVENTO = "notificaciones-cambiaron";
-// Vuelve a consultar cada minuto: así aparecen las alertas nuevas sin recargar la página
+// Se actualiza cada minuto
 const CADA = 60000;
 
-// La bandeja avisa cuando marca notificaciones como leídas, para que el número cambie enseguida
+// Cuando se marcan como leídas, se actualiza el número
 export const avisarCambioNotificaciones = () => window.dispatchEvent(new Event(EVENTO));
 
 export function Campana() {
   const { pathname } = useLocation();
   const [sinLeer, setSinLeer] = useState(0);
 
-  // También se consulta al cambiar de pantalla (por ejemplo, después de cobrar una comanda)
+  // También se actualiza al cambiar de pantalla
   useEffect(() => {
     let vigente = true;
     const consultar = () =>
@@ -24,7 +24,6 @@ export function Campana() {
         .get("/notificaciones/sin-leer/")
         .then(({ data }) => vigente && setSinLeer(data.sin_leer))
         .catch(() => {
-          // Si falla, la campana queda con el último número
         });
     consultar();
     const reloj = setInterval(consultar, CADA);

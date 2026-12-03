@@ -1,5 +1,4 @@
-// Pantalla por estación (Cocina, Bar, Parrilla), igual a la de Django (comandas/estacion.html):
-// los pedidos para preparar, del más antiguo al más nuevo, y el botón Listo de cada uno.
+// Pantalla de cocina, bar o parrilla con los pedidos para preparar
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 
@@ -13,7 +12,7 @@ import { useNotificar } from "../../hooks/useNotificar";
 import { api, mensajeDeError } from "../../services/api";
 
 const CLAVES = ["cocina", "bar", "parrilla"];
-// Se actualiza sola cada 30 segundos, como en Django
+// Se actualiza cada 30 segundos
 const CADA = 30000;
 
 export default function Estaciones() {
