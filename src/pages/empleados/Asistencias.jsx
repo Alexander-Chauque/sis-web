@@ -242,8 +242,8 @@ export function TiposAsistencia() {
 
   const guardar = async () => {
     setError("");
-    if (!nombre) return setError("Elegí el turno.");
-    const cuerpo = { nombre_tipo_asis: nombre, desc_tipo_asistencia: descripcion.trim() };
+    if (!nombre.trim()) return setError("Escribí el nombre del turno.");
+    const cuerpo = { nombre_tipo_asis: nombre.trim(), desc_tipo_asistencia: descripcion.trim() };
     setEnviando(true);
     try {
       if (ventana.nuevo) await api.post("/tipos-asistencia/", cuerpo);
@@ -287,15 +287,13 @@ export function TiposAsistencia() {
     }
   };
 
-  const libres = datos ? datos.opciones.filter((o) => !datos.tipos.some((t) => t.nombre_tipo_asis === o.valor)) : [];
-
   return (
     <div className="contenedor-listado">
-      <Encabezado titulo="Tipos de Turno" subtitulo="Gestioná los turnos disponibles (Completo / Medio)." icono="schedule">
+      <Encabezado titulo="Tipos de Turno" subtitulo="Gestioná los turnos de trabajo." icono="schedule">
         <Link className="btn btn-outline-secondary" to="/asistencias">
           <Icono nombre="arrow_back" /> Volver a Asistencias
         </Link>
-        {puede("empleados:escribir") && libres.length > 0 && (
+        {puede("empleados:escribir") && (
           <button type="button" className="btn btn-marca" onClick={() => abrir(null)}>
             <Icono nombre="add" /> Nuevo turno
           </button>
@@ -357,16 +355,15 @@ export function TiposAsistencia() {
         <Modal titulo={ventana.nuevo ? "Nuevo turno" : `Editar ${ventana.nombre}`} onCerrar={() => setVentana(null)} onEnviar={guardar} enviando={enviando}>
           <Alerta>{error}</Alerta>
           <Campo id="turno-nombre" etiqueta="Turno *">
-            <select id="turno-nombre" className="form-select" required value={nombre} onChange={(e) => setNombre(e.target.value)}>
-              <option value="">Elegí</option>
-              {datos.opciones
-                .filter((o) => o.valor === ventana.nombre_tipo_asis || libres.includes(o))
-                .map((o) => (
-                  <option key={o.valor} value={o.valor}>
-                    {o.nombre}
-                  </option>
-                ))}
-            </select>
+            <input
+              id="turno-nombre"
+              className="form-control"
+              required
+              maxLength={50}
+              placeholder="Ej: Turno Completo, Turno Noche"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+            />
           </Campo>
           <Campo id="turno-descripcion" etiqueta="Descripción (opcional)" className="mb-0">
             <textarea id="turno-descripcion" className="form-control" rows={2} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
