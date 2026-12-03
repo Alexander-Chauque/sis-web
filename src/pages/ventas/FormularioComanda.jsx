@@ -435,7 +435,7 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
         onClick={() => setPanel(l.numero)}
       >
         <strong>{l.numero}</strong>
-        <small>{demorada ? `Demorada · ${textoEspera(minutos)}` : lista ? "Lista" : `Con pedido · ${textoEspera(minutos)}`}</small>
+        <small>{demorada ? `Demorada ${textoEspera(minutos)}` : lista ? "Lista" : `Pedido ${textoEspera(minutos)}`}</small>
       </button>
     );
   };
@@ -1039,11 +1039,8 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
           <div className="barra-carrito">
             <button type="button" className="barra-carrito-resumen" aria-expanded={carritoAbierto} onClick={() => setCarritoAbierto(!carritoAbierto)}>
               <Icono nombre="shopping_cart" />
-              <span>
-                <strong>
-                  {unidades} producto{unidades === 1 ? "" : "s"}
-                </strong>{" "}
-                · {dinero(total)}
+              <span aria-label={`${unidades} producto${unidades === 1 ? "" : "s"}, ${pesosCortos(total)}`}>
+                <strong>{unidades}</strong> · {pesosCortos(total)}
               </span>
               <Icono nombre={carritoAbierto ? "expand_more" : "expand_less"} />
             </button>

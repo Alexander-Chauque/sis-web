@@ -991,6 +991,15 @@ body .panel-usuario-salir:hover {
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Que nada se salga del ancho de la pantalla */
+  .contenedor-comanda .comanda-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contenedor-comanda :is(.comanda-izquierda, .tarjeta-comanda, .tarjeta-comanda-cuerpo, .elegir-mozo) {
+    min-width: 0;
+  }
+
   /* Lugar para la barra fija de abajo */
   .contenedor-comanda {
     padding-bottom: calc(84px + env(safe-area-inset-bottom));
@@ -1140,7 +1149,7 @@ body .panel-usuario-salir:hover {
   }
 
   .contenedor-comanda .grilla-productos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -1175,6 +1184,7 @@ body .panel-usuario-salir:hover {
   /* ---------- Carrito: hoja que sube desde abajo ---------- */
   .contenedor-comanda .comanda-derecha {
     position: fixed;
+    top: auto;
     right: 0;
     bottom: 0;
     left: 0;
@@ -1287,7 +1297,7 @@ body .panel-usuario-salir:hover {
     text-align: left;
   }
 
-  .barra-carrito-resumen > span {
+  .barra-carrito-resumen > span:not(.material-symbols-outlined) {
     flex: 1;
     overflow: hidden;
     white-space: nowrap;
