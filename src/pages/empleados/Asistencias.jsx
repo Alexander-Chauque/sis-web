@@ -360,7 +360,7 @@ export function TiposAsistencia() {
               className="form-control"
               required
               maxLength={50}
-              placeholder="Ej: Turno Completo, Turno Noche"
+              placeholder="Ej: Turno Completo, Turno Medio"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
             />
