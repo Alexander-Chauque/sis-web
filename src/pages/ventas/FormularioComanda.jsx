@@ -1,5 +1,5 @@
 // Tomar un pedido nuevo o cambiar los productos de una comanda abierta
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -73,6 +73,19 @@ const iniciales = (nombre = "") =>
     .map((p) => p[0])
     .join("")
     .toUpperCase();
+
+// Celular del mozo: menos de 700px de ancho. Solo cambia cómo se ve, no lo que hace.
+const CELULAR = "(max-width: 699px)";
+function useEsCelular() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const consulta = window.matchMedia(CELULAR);
+      consulta.addEventListener("change", avisar);
+      return () => consulta.removeEventListener("change", avisar);
+    },
+    () => window.matchMedia(CELULAR).matches,
+  );
+}
 
 // Mozos: un botón por mozo, se elige con un toque
 function ElegirMozo({ mozos, elegido, onElegir }) {
@@ -286,6 +299,7 @@ function PanelMesa({ lugar, comanda: original, ahora, onCerrar, onCobrar }) {
 // Plano del local: una mesa libre se elige con un toque; una con pedido abre su panel
 function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEditada }) {
   const { usuario } = useAuth();
+  const esCelular = useEsCelular();
   const [cobrando, setCobrando] = useState(null); // comanda con el modal de pago abierto
   const ahora = useMinuto();
   const [panel, setPanel] = useState(null); // número de la mesa con el panel abierto
@@ -375,6 +389,61 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
     );
   };
 
+  // Celular: un botón grande por mesa, con su número y su estado, agrupados por zona
+  const ZONAS_CELULAR = ["Salón", "Patio"];
+  const porZona = new Map();
+  for (const l of lugares) {
+    if (!l.mesa) continue; // Lugar del dibujo sin mesa cargada
+    const zona = l.mesa.ubicacion_nombre || "Otras";
+    if (!porZona.has(zona)) porZona.set(zona, []);
+    porZona.get(zona).push(l);
+  }
+  const zonasCelular = [...porZona.keys()].sort(
+    (a, b) => (ZONAS_CELULAR.indexOf(a) + 1 || 99) - (ZONAS_CELULAR.indexOf(b) + 1 || 99) || a.localeCompare(b),
+  );
+  const mesaCelular = (l) => {
+    const esElegida = String(l.mesa.id_mesa) === String(elegida);
+    if (l.estado === "libre" || l.estado === "sin-pedido") {
+      return (
+        <button
+          key={l.numero}
+          type="button"
+          className={`mesa-celular mesa-celular--${l.estado} ${esElegida ? "elegida" : ""}`}
+          aria-pressed={esElegida}
+          onClick={() => onElegir(String(l.mesa.id_mesa))}
+        >
+          <strong>{l.numero}</strong>
+          <small>{esElegida ? "Elegida" : l.estado === "libre" ? "Libre" : "Sin pedido"}</small>
+        </button>
+      );
+    }
+    if (comandaEditada) {
+      return (
+        <span key={l.numero} className="mesa-celular mesa-celular--bloqueada" title="Con pedido de otra comanda">
+          <strong>{l.numero}</strong>
+          <small>Ocupada</small>
+        </span>
+      );
+    }
+    const minutos = l.comanda ? minutosDesde(l.comanda.fecha_hora, ahora) : 0;
+    const demorada = l.comanda && estaDemorada(l.comanda, minutos);
+    const lista = l.comanda?.listo_para_llevar && l.comanda.estado_comanda !== "entregado";
+    const estado = demorada ? "demorada" : lista ? "lista" : "ocupada";
+    return (
+      <button
+        key={l.numero}
+        type="button"
+        className={`mesa-celular mesa-celular--${estado}`}
+        aria-label={`Mesa ${l.numero}, ${demorada ? "demorada" : lista ? "lista para llevar" : "con pedido"}: ver opciones`}
+        disabled={!l.comanda}
+        onClick={() => setPanel(l.numero)}
+      >
+        <strong>{l.numero}</strong>
+        <small>{demorada ? `Demorada · ${textoEspera(minutos)}` : lista ? "Lista" : `Con pedido · ${textoEspera(minutos)}`}</small>
+      </button>
+    );
+  };
+
   const boton = (mesa, texto, estado, extra = {}) => {
     const esElegida = String(mesa.id_mesa) === String(elegida);
     return (
@@ -450,6 +519,17 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
         </ul>
       </div>
 
+      {esCelular ? (
+        <div className="mesas-celular">
+          {zonasCelular.map((zona) => (
+            <section key={zona} aria-label={zona}>
+              <h4 className="mesas-celular-zona">{zona}</h4>
+              <div className="mesas-celular-grilla">{porZona.get(zona).map(mesaCelular)}</div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <>
       <div className="plano-desplazable">
         <div className="plano" style={{ aspectRatio: PROPORCION }}>
           {ZONAS.map((z) => (
@@ -474,6 +554,8 @@ function PlanoMesas({ mesas, abiertas, elegida, onElegir, onCambio, comandaEdita
           <span>Fuera del plano:</span>
           {fuera.map((l) => dibujarMesa(l))}
         </div>
+      )}
+        </>
       )}
 
       {lugarPanel && (
@@ -600,6 +682,18 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
   }, [productos, tipo]);
 
   const total = pedido.reduce((suma, i) => suma + Number(i.precio) * i.cantidad, 0);
+  const unidades = pedido.reduce((suma, i) => suma + i.cantidad, 0);
+
+  // Celular: el carrito es una hoja que sube desde abajo al tocar la barra fija
+  const esCelular = useEsCelular();
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
+  const hojaAbierta = esCelular && carritoAbierto;
+  useEffect(() => {
+    if (!hojaAbierta) return undefined;
+    const alPresionar = (e) => e.key === "Escape" && setCarritoAbierto(false);
+    document.addEventListener("keydown", alPresionar);
+    return () => document.removeEventListener("keydown", alPresionar);
+  }, [hojaAbierta]);
 
   // ¿Hay cambios sin guardar? Se compara con cómo estaba al abrir la pantalla
   const huella = (lineas, m, z, o) => JSON.stringify([lineas.map((i) => [i.tipo, i.id, i.cantidad, i.nota.trim()]), m, z, o.trim()]);
@@ -766,6 +860,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
       <div className="comanda-layout">
         <div className="comanda-izquierda">
           <Tarjeta paso={3} titulo="Productos" extra="Tocá un producto para sumarlo.">
+            <div className="productos-filtros">
             <div className="buscador-ingredientes mb-3">
               <Icono nombre="search" />
               <input type="search" placeholder="Buscar plato o bebida..." aria-label="Buscar producto" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
@@ -785,6 +880,7 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                   {p.icono && <Icono nombre={p.icono} />} {p.texto}
                 </button>
               ))}
+            </div>
             </div>
             {categorias.length > 0 && (
               <div className="tabs-categorias" role="group" aria-label={tipo === "plato" ? "Categoría de plato" : "Tipo de bebida"}>
@@ -865,7 +961,13 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
           </Tarjeta>
         </div>
 
-        <aside className="comanda-derecha">
+        <aside className={`comanda-derecha ${hojaAbierta ? "carrito-abierto" : ""}`} aria-hidden={esCelular && !carritoAbierto ? true : undefined}>
+          {esCelular && (
+            <button type="button" className="hoja-cerrar" aria-label="Cerrar el pedido" onClick={() => setCarritoAbierto(false)}>
+              <span className="hoja-agarre" aria-hidden="true" />
+              <Icono nombre="expand_more" />
+            </button>
+          )}
           <Tarjeta icono="shopping_cart" titulo="Resumen del pedido" className="resumen-pedido">
             {!pedido.length ? (
               <div className="carrito-vacio">
@@ -913,6 +1015,11 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
                         <Icono nombre="add" />
                       </button>
                     </div>
+                    {esCelular && (
+                      <button type="button" className="carrito-notas" onClick={() => setNotasDe(k)} aria-label={`Notas de ${item.nombre}`}>
+                        <Icono nombre="edit_note" /> Notas
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -935,6 +1042,27 @@ function Editor({ id, productos, mesas, comanda, mozos, abiertas, onCambioPlano 
           </Tarjeta>
         </aside>
       </div>
+      {/* Celular: barra fija con el total y el botón principal; al tocarla se abre el pedido */}
+      {esCelular && (
+        <>
+          {hojaAbierta && <div className="hoja-fondo" onClick={() => setCarritoAbierto(false)} aria-hidden="true" />}
+          <div className="barra-carrito">
+            <button type="button" className="barra-carrito-resumen" aria-expanded={carritoAbierto} onClick={() => setCarritoAbierto(!carritoAbierto)}>
+              <Icono nombre="shopping_cart" />
+              <span>
+                <strong>
+                  {unidades} producto{unidades === 1 ? "" : "s"}
+                </strong>{" "}
+                · {dinero(total)}
+              </span>
+              <Icono nombre={carritoAbierto ? "expand_more" : "expand_less"} />
+            </button>
+            <button type="submit" className="btn btn-marca barra-carrito-accion" disabled={guardando}>
+              {guardando ? "Guardando..." : esEdicion ? "Guardar" : "Crear comanda"}
+            </button>
+          </div>
+        </>
+      )}
       {notasDe && (
         <NotasProducto
           lineas={pedido.filter((i) => clave(i) === notasDe)}
