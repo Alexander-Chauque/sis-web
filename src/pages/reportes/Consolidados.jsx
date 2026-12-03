@@ -8,23 +8,11 @@ import { Cargando } from "../../components/Cargando";
 import { Icono } from "../../components/Icono";
 import { PaginacionNumeros } from "../../components/Listado";
 import { Notificar } from "../../components/Mensajes";
+import { VistaPDF, errorDeArchivo } from "../../components/VistaPDF";
 import { useCarga } from "../../hooks/useCarga";
 import { usePaginaLocal } from "../../hooks/usePaginaLocal";
 import { api, mensajeDeError } from "../../services/api";
 import { fechaISO } from "../../utils/formato";
-
-// Con responseType "blob" el error de Django también llega como archivo: se lee como JSON
-async function errorDeDescarga(error) {
-  const datos = error.response?.data;
-  if (datos instanceof Blob) {
-    try {
-      error.response.data = JSON.parse(await datos.text());
-    } catch {
-      // No era JSON: queda el mensaje general
-    }
-  }
-  return mensajeDeError(error);
-}
 
 // "$ -1.234,50" -> -1234.5 (los montos llegan con el formato argentino que arma Django)
 const aNumero = (texto) => {
@@ -144,6 +132,8 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
 
   const [error, setError] = useState("");
   const [exportando, setExportando] = useState(false);
+  // El PDF se muestra antes de descargarlo
+  const [pdf, setPdf] = useState(null);
 
   const filtrar = (evento) => {
     evento.preventDefault();
@@ -162,13 +152,13 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
     setExportando(true);
     try {
       const { data } = await api.get(`/reportes/consolidados/${clave}/pdf/`, { params: aplicados, responseType: "blob", timeout: 60000 });
-      const enlace = document.createElement("a");
-      enlace.href = URL.createObjectURL(data);
-      enlace.download = `Reporte_${clave}_${r.filtros.fecha_desde}_${r.filtros.fecha_hasta}.pdf`;
-      enlace.click();
-      setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+      setPdf({
+        url: URL.createObjectURL(data),
+        nombre: `Reporte_${clave}_${r.filtros.fecha_desde}_${r.filtros.fecha_hasta}.pdf`,
+        titulo: r.titulo,
+      });
     } catch (e) {
-      setError(await errorDeDescarga(e));
+      setError(mensajeDeError(await errorDeArchivo(e)));
     } finally {
       setExportando(false);
     }
@@ -177,6 +167,7 @@ export function ReporteConsolidado({ clave, icono = "table_chart", rango, onRang
   return (
     <>
       <Notificar texto={error || reporte.error} onListo={() => setError("")} />
+      {pdf && <VistaPDF pdf={pdf} onCerrar={() => setPdf(null)} />}
 
       {/* Filtros: fechas, el filtro propio del reporte y cuántas filas mostrar */}
       <div className="filtros-reportes filtros-consolidado no-imprimir">

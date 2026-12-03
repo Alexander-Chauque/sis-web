@@ -957,3 +957,26 @@ body .panel-usuario-salir:hover {
 [data-tema="oscuro"] .detalle-cabecera .detalle-label {
   color: #fbbf24;
 }
+
+/* ===== Vista previa de PDF (reportes y auditoría) ===== */
+.vista-pdf .modal-dialog {
+  max-width: min(1100px, calc(100vw - 32px));
+}
+
+.vista-pdf .vista-pdf-cuerpo {
+  padding: 0;
+  background-color: #525659;
+}
+
+.vista-pdf .vista-pdf-marco {
+  display: block;
+  width: 100%;
+  height: min(75vh, 820px);
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .vista-pdf .vista-pdf-marco {
+    height: 65vh;
+  }
+}

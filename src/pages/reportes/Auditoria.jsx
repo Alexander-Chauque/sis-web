@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Cargando } from "../../components/Cargando";
 import { Encabezado, Modal, Vacio } from "../../components/Comunes";
 import { Notificar } from "../../components/Mensajes";
+import { VistaPDF, errorDeArchivo } from "../../components/VistaPDF";
 import { CabeceraDetalle, Subtarjeta, Subtarjetas } from "../../components/Detalle";
 import { Icono } from "../../components/Icono";
 import { BotonAccion, CabeceraResultados, FiltroBuscar, FiltroFechas, FiltroLista, ListadoLayout, PaginacionNumeros, PanelFiltros } from "../../components/Listado";
@@ -24,6 +25,8 @@ export default function Auditoria() {
   const [error, setError] = useState("");
   const [exportando, setExportando] = useState(false);
   const [generandoPDF, setGenerandoPDF] = useState(false);
+  // El PDF se muestra antes de descargarlo
+  const [pdf, setPdf] = useState(null);
 
   const datos = logs.datos;
 
@@ -53,22 +56,9 @@ export default function Auditoria() {
     try {
       const { pagina: _pagina, por_pagina: _porPagina, ...resto } = consulta;
       const { data } = await api.get("/auditoria/pdf/", { params: resto, responseType: "blob", timeout: 60000 });
-      const enlace = document.createElement("a");
-      enlace.href = URL.createObjectURL(data);
-      enlace.download = `Auditoria_${fechaISO()}.pdf`;
-      enlace.click();
-      setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+      setPdf({ url: URL.createObjectURL(data), nombre: `Auditoria_${fechaISO()}.pdf`, titulo: "Log de Auditoría" });
     } catch (e) {
-      // Con responseType "blob" el error también llega como archivo: se lee como JSON
-      const cuerpo = e.response?.data;
-      if (cuerpo instanceof Blob) {
-        try {
-          e.response.data = JSON.parse(await cuerpo.text());
-        } catch {
-          // No era JSON: queda el mensaje general
-        }
-      }
-      setError(mensajeDeError(e));
+      setError(mensajeDeError(await errorDeArchivo(e)));
     } finally {
       setGenerandoPDF(false);
     }
@@ -85,6 +75,7 @@ export default function Auditoria() {
         </button>
       </Encabezado>
       <Notificar texto={error || logs.error} onListo={() => setError("")} />
+      {pdf && <VistaPDF pdf={pdf} onCerrar={() => setPdf(null)} />}
 
       <ListadoLayout
         filtros={
